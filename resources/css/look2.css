@@ -1,0 +1,217 @@
+/* The second look of the landing page (resources/views/public/look-2.blade.php).
+   "calm" is set when motion is stopped: then every scene is a normal, still section. */
+
+.look-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* ---------- Scene 1: rings, then the photo ---------- */
+
+.look-pin {
+    position: relative;
+    min-height: 100svh;
+    overflow: hidden;
+}
+
+.look-hero-first {
+    position: relative;
+    height: 100svh;
+    min-height: 34rem;
+}
+
+.look-panel {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 2;
+    border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+}
+
+.look-photo {
+    position: relative;
+    height: 80svh;
+    overflow: hidden;
+}
+
+.look-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    /* The photo opens close to the joined hands, then shows everybody. */
+    transform-origin: 48% 71%;
+    scale: calc(1 + 1.2 * var(--near, 0));
+    translate: calc(2% * var(--near, 0)) calc(-21% * var(--near, 0));
+}
+
+@media (min-aspect-ratio: 1/1) {
+    .look-photo img {
+        transform-origin: 22% 71%;
+        translate: calc(28% * var(--near, 0)) calc(-21% * var(--near, 0));
+    }
+}
+
+.look-hint {
+    position: absolute;
+    top: 5.75rem;
+    left: 50%;
+    z-index: 1;
+    translate: -50% 0;
+    pointer-events: none;
+}
+
+.look-hint.with-mouse {
+    top: 0;
+    left: 0;
+}
+
+@media (min-aspect-ratio: 11/10) {
+    .look-panel {
+        inset: 0 50% 0 0;
+        border-radius: 0 var(--radius-sheet) var(--radius-sheet) 0;
+    }
+
+    .look-hint:not(.with-mouse) {
+        top: auto;
+        bottom: 2rem;
+        left: 75%;
+    }
+}
+
+.js:not(.calm) .look-hero {
+    height: 360svh;
+}
+
+.js:not(.calm) .look-hero .look-pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+}
+
+.js:not(.calm) .look-photo {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    height: auto;
+    visibility: hidden;
+}
+
+/* ---------- Scene 2: the program comes out of a slot ---------- */
+
+.look-paper {
+    --tooth: 14px;
+    padding-bottom: calc(var(--tooth) + 2rem);
+    transition: transform 110ms linear;
+    mask:
+        linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+        conic-gradient(from -45deg at bottom, #000 90deg, #0000 0) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
+}
+
+.look-dots {
+    flex: 1;
+    min-width: 1.5rem;
+    border-bottom: 3px dotted rgb(29 27 64 / 0.35);
+    translate: 0 -0.4em;
+}
+
+/* ---------- Scene 3: the dancers made of letters ---------- */
+
+.js:not(.calm) .look-steps {
+    height: 340svh;
+}
+
+.js:not(.calm) .look-steps .look-pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+}
+
+.look-floor {
+    position: relative;
+    height: 24rem;
+}
+
+.js:not(.calm) .look-floor {
+    position: absolute;
+    inset: 44% 0 4.5rem;
+    height: auto;
+}
+
+@media (width >= 64rem) {
+    .js:not(.calm) .look-floor {
+        bottom: 0;
+    }
+}
+
+.js:not(.calm) .look-step-list {
+    display: grid;
+}
+
+.js:not(.calm) .look-step {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(32px);
+    transition:
+        opacity 350ms,
+        transform 600ms var(--ease-out-soft);
+}
+
+.js:not(.calm) .look-step.is-past {
+    transform: translateY(-32px);
+}
+
+.js:not(.calm) .look-step.is-now {
+    opacity: 1;
+    transform: none;
+    transition-delay: 150ms;
+}
+
+.look-step-number {
+    transition: rotate 700ms var(--ease-spring);
+}
+
+.js:not(.calm) .look-step:not(.is-now) .look-step-number {
+    rotate: -90deg;
+}
+
+/* ---------- Scene 4: the words light up, the squares land ---------- */
+
+.look-word {
+    opacity: calc(0.16 + 0.84 * var(--on, 1));
+}
+
+.look-fact {
+    --tilt: 0deg;
+    rotate: calc(var(--tilt) + var(--late, 0) * 50deg);
+    translate: 0 calc(var(--late, 0) * 140px);
+    scale: calc(1 - var(--late, 0) * 0.35);
+}
+
+/* ---------- The line of moving words under the menu ---------- */
+
+.look-ticker {
+    display: flex;
+    width: max-content;
+    animation: look-ticker 38s linear infinite;
+}
+
+@keyframes look-ticker {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .look-ticker {
+        animation: none;
+    }
+}
+
+.calm .look-hint {
+    display: none;
+}

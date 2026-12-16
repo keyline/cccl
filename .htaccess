@@ -1,0 +1,12 @@
+# The website runs from /public (php artisan serve, or a server pointed at /public).
+# In XAMPP, http://localhost/donation opens the running site, and everything else
+# in this folder stays blocked, so private files such as .env cannot be read.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP_HOST} ^localhost$ [NC]
+    RewriteRule ^$ http://localhost:8000/ [R=302,L]
+    RewriteRule ^ - [F]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    Require all denied
+</IfModule>

@@ -1,0 +1,399 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+/* Values come from docs/02-DESIGN-GUIDELINES.md. Change them there too. */
+/* Plain zeros. Atkinson Hyperlegible draws a line through 0, which makes "$50"
+   hard to read for some people, so numbers and $ come from Inter (2 KB each). */
+@font-face {
+    font-family: 'Plain Numbers';
+    src: url('../fonts/inter-digits-400.woff2') format('woff2');
+    font-weight: 400;
+    font-display: swap;
+    unicode-range: U+24, U+30-39;
+    size-adjust: 92%;
+}
+
+@font-face {
+    font-family: 'Plain Numbers';
+    src: url('../fonts/inter-digits-700.woff2') format('woff2');
+    font-weight: 700;
+    font-display: swap;
+    unicode-range: U+24, U+30-39;
+    size-adjust: 92%;
+}
+
+@theme {
+    --color-navy: #1d1b40;
+    --color-teal: #4ab8b2;
+    --color-teal-dark: #0b7a7a;
+    --color-teal-pale: #e8f6f5;
+    --color-yellow: #f1b12a;
+    --color-orange: #e8813c;
+    --color-lime: #84bd45;
+    --color-green: #36aa4d;
+
+    --color-text-soft: #4a4a5e;
+    --color-field: #7c8196;
+    --color-line: #e1e4ec;
+    --color-page: #f7f8fb;
+
+    --color-good: #1e7b34;
+    --color-good-pale: #eaf6ec;
+    --color-wait: #7a4b00;
+    --color-wait-pale: #fff4d6;
+    --color-bad: #b3261e;
+    --color-bad-pale: #fdecea;
+
+    --font-sans: 'Plain Numbers', 'Atkinson Hyperlegible', Arial, sans-serif;
+    --font-title: 'Playfair Display', Georgia, serif;
+
+    --radius-card: 16px;
+    --radius-sheet: 24px;
+    --radius-control: 12px;
+    --shadow-card: 0 2px 8px rgba(29, 27, 64, 0.1);
+
+    --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-white font-sans text-[1.125rem] leading-normal text-navy antialiased;
+        -webkit-tap-highlight-color: transparent;
+        overflow-wrap: break-word;
+    }
+
+    h1,
+    h2,
+    h3 {
+        @apply leading-tight font-bold;
+    }
+
+    /* Public pages: headings in the serif style of the CCCL logo. Small text stays in the
+       easy-to-read font. The admin pages are for work, so they do not change. */
+    .public-site :is(h1, h2, h3),
+    .font-title {
+        font-family: var(--font-title);
+        font-variant-numeric: lining-nums;
+    }
+
+    h1 {
+        @apply text-[1.75rem] lg:text-[2.25rem];
+    }
+
+    h2 {
+        @apply text-[1.5rem] lg:text-[1.75rem];
+    }
+
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    summary,
+    [tabindex] {
+        &:focus-visible {
+            outline: 3px solid var(--color-navy);
+            outline-offset: 3px;
+        }
+    }
+
+    button,
+    summary,
+    [role='button'] {
+        cursor: pointer;
+    }
+
+    dialog::backdrop {
+        background: rgb(29 27 64 / 0.6);
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@utility tap {
+    transition: transform 120ms var(--ease-out-soft);
+
+    &:active {
+        transform: scale(0.97);
+    }
+}
+
+@utility link {
+    @apply font-bold text-teal-dark underline underline-offset-4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+/* ---------- Public pages: shapes and motion (design guide, section 13) ---------- */
+
+@utility arch {
+    /* A half circle on top of a 4:5 photo. */
+    border-radius: 50% 50% var(--radius-card) var(--radius-card) / 40% 40% var(--radius-card) var(--radius-card);
+}
+
+.dancing-squares {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.dancing-squares span {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--size);
+    height: var(--size);
+    background: var(--color);
+    opacity: 0.85;
+    rotate: var(--turn, 0deg);
+    animation: dance var(--time) ease-in-out infinite alternate;
+}
+
+.dancing-squares.resting span {
+    animation-play-state: paused;
+}
+
+@keyframes dance {
+    0% {
+        transform: translate(0, 0) rotate(0deg);
+    }
+    35% {
+        transform: translate(var(--dx), calc(var(--dy) * -0.6)) rotate(10deg);
+    }
+    70% {
+        transform: translate(calc(var(--dx) * -0.5), var(--dy)) rotate(-8deg);
+    }
+    100% {
+        transform: translate(calc(var(--dx) * 0.7), calc(var(--dy) * 0.4)) rotate(14deg);
+    }
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+}
+
+@keyframes draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+}
+
+/* Event cards: each one opens from its bottom edge, the icon springs in, the words slide up.
+   Then a soft light visits each card. With a mouse, the light follows the pointer. */
+@property --light-x {
+    syntax: '<length-percentage>';
+    inherits: true;
+    initial-value: 50%;
+}
+
+@property --light-y {
+    syntax: '<length-percentage>';
+    inherits: true;
+    initial-value: 100%;
+}
+
+.glow-card {
+    --turn: 0;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    transition:
+        --light-x 450ms var(--ease-out-soft),
+        --light-y 450ms var(--ease-out-soft),
+        translate 300ms var(--ease-out-soft),
+        box-shadow 300ms;
+}
+
+.glow-card:nth-child(2) {
+    --turn: 1;
+}
+
+.glow-card:nth-child(3) {
+    --turn: 2;
+}
+
+.glow-card:nth-child(4) {
+    --turn: 3;
+}
+
+.glow-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(circle 15rem at var(--light-x) var(--light-y), rgb(255 255 255 / 0.75), transparent);
+    opacity: 0;
+    transition: opacity 500ms;
+}
+
+/* Each card has its squares at a different angle. */
+.glow-squares {
+    position: absolute;
+    right: -2.75rem;
+    bottom: -2.75rem;
+    z-index: -1;
+    width: 7.5rem;
+    height: 7.5rem;
+    rotate: calc(14deg + var(--turn) * 17deg);
+    transition: rotate 900ms var(--ease-out-soft);
+}
+
+@media (width >= 64rem) {
+    .glow-squares {
+        right: -2.25rem;
+        bottom: -3.25rem;
+        width: 10rem;
+        height: 10rem;
+    }
+}
+
+.glow-icon {
+    position: relative;
+    isolation: isolate;
+}
+
+.glow-icon::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: calc(var(--radius-control) - 2px);
+    background: #fff;
+    opacity: 0;
+    transition: opacity 500ms;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .js .glow-card::before,
+    .js .glow-icon::before {
+        animation: visit 10s calc(1.4s + var(--turn) * 2.5s) infinite;
+    }
+}
+
+@media (hover: hover) {
+    .glow-card:hover {
+        translate: 0 -8px;
+        box-shadow: 0 16px 32px rgb(29 27 64 / 0.22);
+    }
+
+    .glow-card:hover .glow-squares {
+        rotate: calc(38deg + var(--turn) * 17deg);
+    }
+
+    .glow-cards:hover :is(.glow-card, .glow-icon)::before {
+        animation: none;
+    }
+
+    .glow-card:hover::before,
+    .glow-card:hover .glow-icon::before {
+        opacity: 1;
+    }
+}
+
+@keyframes visit {
+    0%,
+    32%,
+    100% {
+        opacity: 0;
+    }
+    8%,
+    24% {
+        opacity: 1;
+    }
+}
+
+@keyframes open-up {
+    from {
+        clip-path: inset(100% 0 0 0 round var(--radius-card));
+        transform: translateY(48px);
+    }
+    to {
+        clip-path: inset(0 round var(--radius-card));
+    }
+}
+
+@keyframes spring-in {
+    from {
+        opacity: 0;
+        transform: scale(0.4) rotate(-35deg);
+    }
+}
+
+@utility draw {
+    stroke-dasharray: 1;
+    animation: draw 700ms 200ms var(--ease-out-soft) both;
+}
+
+@utility step-in {
+    animation: rise 280ms var(--ease-out-soft);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .js:not(.still) .appear:not(.appeared) {
+        opacity: 0;
+    }
+
+    .js:not(.still) .appeared {
+        animation: rise 400ms var(--wait, 0ms) var(--ease-out-soft) backwards;
+    }
+
+    .js:not(.still) .glow-card.appeared {
+        --late: calc(var(--wait, 0ms) * 2);
+        animation: open-up 900ms var(--late) cubic-bezier(0.65, 0, 0.2, 1) backwards;
+    }
+
+    .js:not(.still) .appeared .glow-icon {
+        animation: spring-in 800ms calc(var(--late) + 400ms) cubic-bezier(0.34, 1.7, 0.5, 1) backwards;
+    }
+
+    .js:not(.still) .appeared .glow-text {
+        animation: rise 700ms calc(var(--late) + 550ms) var(--ease-out-soft) backwards;
+    }
+
+    @view-transition {
+        navigation: auto;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+}
+
+.still *,
+.still *::before,
+.still *::after {
+    animation: none !important;
+}
+
+/* Without JavaScript the sign-up steps show as one long form. */
+html:not(.js) fieldset + fieldset {
+    margin-top: 2.5rem;
+}
+
+@media print {
+    .appear {
+        opacity: 1 !important;
+    }
+}
