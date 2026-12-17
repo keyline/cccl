@@ -1,3 +1,4 @@
+import { Air } from './air';
 import { clamp, ease } from './glyphs';
 import { Dancers } from './dancers';
 import { Rings } from './rings';
@@ -7,7 +8,7 @@ const root = document.documentElement;
 const find = (name) => document.querySelector(`[data-look="${name}"]`);
 const lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-const hero = { scene: find('hero'), canvas: find('hero-rings'), panel: find('panel'), photo: find('photo'), words: find('photo-words'), hint: find('hint') };
+const hero = { scene: find('hero'), canvas: find('hero-rings'), panel: find('panel'), air: find('air'), photo: find('photo'), words: find('photo-words'), hint: find('hint') };
 const program = { scene: find('program'), paper: find('paper') };
 const steps = { scene: find('steps'), canvas: find('dancers'), items: [...document.querySelectorAll('[data-look="step"]')] };
 const why = { words: [...document.querySelectorAll('[data-look="word"]')] };
@@ -42,6 +43,13 @@ heroRings.centerAt = () => {
     return [x + (width / 2 - x) * move, y + (height / 2 - y) * move];
 };
 
+// The dots have the same center as the rings of words, seen from inside the panel.
+const air = new Air(hero.air, () => {
+    const { width, height } = heroRings;
+    const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = hero.panel;
+    return offsetWidth < width * 0.7 ? [width * 0.75 - offsetLeft, height / 2 - offsetTop] : [width / 2, (height - offsetHeight) / 2 + 28 - offsetTop];
+});
+
 function drawHero(seconds) {
     progress = calm ? 0 : through(hero.scene);
     const { width, height } = heroRings;
@@ -50,6 +58,7 @@ function drawHero(seconds) {
 
     hero.panel.style.transform = leave ? (beside ? `translateX(${-102 * leave}%)` : `translateY(${102 * leave}%)`) : '';
     hero.panel.inert = leave > 0.9;
+    if (leave < 1) air.draw(seconds);
     hero.hint.style.opacity = clamp(1 - progress * 14);
 
     heroRings.zoom = 1 + 5.5 * ease(progress, 0.05, 0.85);
@@ -139,7 +148,7 @@ function start() {
     root.classList.toggle('calm', calm);
     cancelAnimationFrame(running);
 
-    [heroRings, endRings, dancers].forEach((picture) => picture.resize());
+    [heroRings, air, endRings, dancers].forEach((picture) => picture.resize());
     if (calm) {
         scenes.forEach(([, draw]) => draw(0));
     } else {

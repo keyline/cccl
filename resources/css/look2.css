@@ -33,6 +33,17 @@
     border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
 }
 
+/* Behind the words of the panel. */
+.look-air {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
 .look-photo {
     position: relative;
     height: 80svh;
@@ -63,6 +74,13 @@
     z-index: 1;
     translate: -50% 0;
     pointer-events: none;
+}
+
+/* The menu is taller here: it has the line of moving words. */
+@media (width >= 40rem) {
+    .look-hint {
+        top: 7.75rem;
+    }
 }
 
 .look-hint.with-mouse {

@@ -28,7 +28,7 @@
                     @endif
                 </nav>
             </div>
-            <div aria-hidden="true" class="mt-1.5 hidden overflow-hidden rounded-[8px] bg-white py-0.5 text-base font-bold text-navy sm:block">
+            <div aria-hidden="true" class="mt-1.5 hidden overflow-hidden rounded-[8px] bg-white py-0.5 text-base font-bold text-navy sm:block [@media(max-height:30rem)]:hidden!">
                 <div class="look-ticker">
                     @for ($i = 0; $i < 4; $i++)
                         @foreach ($news as $line)
@@ -48,6 +48,7 @@
                 <p data-look="hint" aria-hidden="true" data-start="{{ __('Press and hold') }}" data-keep="{{ __('Keep holding…') }}" data-release="{{ __('Now let go!') }}" class="look-hint rounded-full bg-white px-4 py-1 text-base font-bold whitespace-nowrap text-navy motion-reduce:hidden">{{ __('Press and hold') }}</p>
 
                 <div data-look="panel" class="look-panel flex flex-col justify-center bg-teal-pale px-5 pt-6 pb-[calc(5.75rem+env(safe-area-inset-bottom))] lg:px-[6vw] lg:pb-6">
+                    <canvas data-look="air" aria-hidden="true" class="look-air"></canvas>
                     <p class="font-bold text-teal-dark lg:text-[1.25rem]">{{ __('48th Miami Lebanese Festival') }}</p>
                     <h1 class="mt-1 font-title text-[2.5rem]! leading-[1.05]! lg:mt-3 lg:text-[clamp(3rem,5.6vw,5.5rem)]!">{{ $campaign->title }}</h1>
                     <p class="mt-3 lg:mt-5 lg:max-w-md lg:text-[1.25rem]">{{ __('Join hands, join the circle, and help children with cancer.') }}</p>

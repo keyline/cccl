@@ -497,6 +497,7 @@ Animation should make the site feel alive and festive, like a dance event. It mu
 | Bottom sheet | Slides up while the page behind darkens | 280 ms |
 | Dancer cards | Fade and rise 16 px, one after another, the first time they come into view | 300 ms |
 | Event cards | Open upward one after another, the icon springs in, the words slide up. Then a soft light visits each card, or follows the mouse. See-through tilted squares and a dotted outline sit in the corner, away from the words, and turn a little under the mouse. Not used for other cards, so it stays special | 900 ms, light 10 s |
+| First words of the second look (`/look-2`) | Rings of soft dots and small squares turn slowly behind the words. They fade near text, and move away from the mouse | Always, slow |
 | Dancer photo | Grows from the card into the large photo on the next page, where the browser supports it | 300 ms |
 | Total raised | Counts up once when the page opens, then rolls to each new total | 800 ms |
 | New votes | The number bumps and a small "+50" floats up beside it | 600 ms |
