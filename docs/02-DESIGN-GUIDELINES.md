@@ -242,7 +242,7 @@ Also set the browser bar color to navy and add a home-screen icon. Do not show a
 - Square photo, number badge, name, votes, and a **Donate** button.
 - The whole card opens the dancer's page.
 - Teams show a "Team" label.
-- If a photo fails to load, show the dancer's first letter on a logo color.
+- If there is no photo, or it fails to load, show the dancer's first letter on a logo color, over a soft shape of a dancer (three dancers for a team).
 
 ### Messages
 
