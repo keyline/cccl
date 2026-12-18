@@ -1,13 +1,14 @@
 <x-layouts.admin :title="__('Donations')">
-    <div class="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="admin-detail">
+    <div class="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <x-stat-box :number="number_format($summary->donation_count)" :label="__('Records shown')" />
         <x-stat-box :number="'$'.number_format($summary->confirmed_cents / 100, 2)" :label="__('Confirmed raised')" />
         <x-stat-box :number="'$'.number_format($summary->refunded_cents / 100, 2)" :label="__('Returned')" />
         <x-stat-box :number="'$'.number_format($summary->fee_cents / 100, 2)" :label="__('PayPal fees')" />
     </div>
 
-    <form method="GET" action="{{ route('admin.donations.index') }}" class="mb-6 rounded-card bg-white p-4 shadow-card lg:p-5">
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <form method="GET" action="{{ route('admin.donations.index') }}" class="mb-4 rounded-[8px] border border-line bg-white p-4">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <label class="sm:col-span-2">
                 <span class="mb-1 block font-bold">{{ __('Find donor or PayPal number') }}</span>
                 <input type="search" name="find" value="{{ $filters['find'] }}" placeholder="{{ __('Name, email or reference') }}" class="min-h-13 w-full rounded-control border-2 border-field px-4">
@@ -47,7 +48,7 @@
                 <span class="flex min-h-13 items-center rounded-control border-2 border-field px-3"><span>$</span><input type="number" name="max" value="{{ $filters['max'] }}" min="0" step="0.01" class="min-h-12 w-full px-2 outline-none"></span>
             </label>
         </div>
-        <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <div class="mt-4 flex flex-col gap-2 border-t border-line pt-4 sm:flex-row sm:flex-wrap">
             <x-button><x-icon name="search" />{{ __('Show report') }}</x-button>
             <x-button kind="second" :href="route('admin.donations.index')">{{ __('Clear filters') }}</x-button>
             <x-button kind="second" :href="route('admin.donations.export', request()->except('page'))" class="sm:ml-auto"><x-icon name="arrow-left" class="-rotate-90" />{{ __('Download list (opens in Excel)') }}</x-button>
@@ -80,7 +81,7 @@
             @endforeach
         </div>
 
-        <div class="hidden overflow-x-auto rounded-card bg-white shadow-card md:block">
+        <div class="hidden overflow-x-auto rounded-[8px] border border-line bg-white md:block">
             <table class="w-full text-left">
                 <thead class="border-b-2 border-line bg-page text-base">
                     <tr>
@@ -118,4 +119,5 @@
 
         {{ $donations->links() }}
     @endif
+    </div>
 </x-layouts.admin>

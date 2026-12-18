@@ -148,4 +148,21 @@ class PayPalDonationTest extends TestCase
         $this->assertSame(20, Vote::sole()->quantity);
         Http::assertNothingSent();
     }
+
+    public function test_a_refunded_capture_is_never_captured_again(): void
+    {
+        $donation = Donation::factory()->for($this->dancer, 'participant')->for($this->campaign)->create([
+            'amount_cents' => 5000,
+            'refunded_cents' => 5000,
+            'status' => DonationStatus::Refunded,
+            'paypal_order_id' => 'ORDER-REFUNDED',
+            'paypal_capture_id' => 'CAPTURE-REFUNDED',
+        ]);
+        Http::fake();
+
+        $this->postJson(route('donations.capture', $this->dancer), ['order_id' => $donation->paypal_order_id])
+            ->assertOk()->assertJson(['status' => 'refunded']);
+        Http::assertNothingSent();
+        $this->assertSame(0, Donation::totalCents());
+    }
 }

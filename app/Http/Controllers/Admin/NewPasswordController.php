@@ -7,7 +7,6 @@ use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
@@ -50,7 +49,6 @@ class NewPasswordController extends Controller
                 $user->forceFill([
                     'password' => $password,
                     'remember_token' => Str::random(60),
-                    'last_login_at' => now(),
                 ])->save();
 
                 $changed = $user;
@@ -70,10 +68,10 @@ class NewPasswordController extends Controller
 
         ActivityLog::record('staff.password_set', $changed, $changed);
 
-        Auth::login($changed);
-        $request->session()->regenerate();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-        return redirect()->route('admin.home')->with('good', __('Your new password is saved.'));
+        return redirect()->route('admin.login')->with('good', __('Your new password is saved. Log in to verify your email.'));
     }
 
     private function broker(Request $request): string

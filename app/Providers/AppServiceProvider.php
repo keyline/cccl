@@ -24,6 +24,17 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->isProduction() && (
+            config('app.debug') ||
+            ! config('session.secure') ||
+            ! config('session.encrypt') ||
+            config('services.paypal.demo_mode') ||
+            ! config('services.paypal.webhook_id') ||
+            config('services.paypal.base_url') !== 'https://api-m.paypal.com'
+        )) {
+            throw new \RuntimeException('Production security configuration is incomplete.');
+        }
+
         Model::shouldBeStrict(! $this->app->isProduction());
 
         // Short names in the activity log, so renaming a class later breaks nothing.

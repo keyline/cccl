@@ -70,7 +70,7 @@ class DonationController extends Controller
             ->firstOrFail();
 
         try {
-            if ($donation->status !== DonationStatus::Completed) {
+            if (in_array($donation->status, [DonationStatus::Created, DonationStatus::Pending], true)) {
                 $order = $this->demoMode()
                     ? $this->demoCapture($donation)
                     : $paypal->captureOrder($donation);

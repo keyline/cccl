@@ -8,8 +8,10 @@ use App\Http\Controllers\Admin\ForgotPasswordController;
 use App\Http\Controllers\Admin\HomeController;
 use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\NewPasswordController;
+use App\Http\Controllers\Admin\OtpController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\PayPalWebhookController;
 use App\Http\Controllers\Public\DancerController as PublicDancerController;
 use App\Http\Controllers\Public\DonationController;
 use App\Http\Controllers\Public\LandingController;
@@ -17,6 +19,7 @@ use App\Http\Controllers\Public\SignUpController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/miami-dance');
+Route::post('/paypal/webhook', PayPalWebhookController::class)->middleware('throttle:120,1')->name('paypal.webhook');
 
 Route::prefix('miami-dance')->group(function () {
     Route::get('/', LandingController::class)->name('landing');
@@ -36,6 +39,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
         Route::get('login', [LoginController::class, 'create'])->name('login');
         Route::post('login', [LoginController::class, 'store'])->middleware('throttle:30,1');
+        Route::get('otp', [OtpController::class, 'show'])->name('otp');
+        Route::post('otp', [OtpController::class, 'store'])->middleware('throttle:10,1')->name('otp.store');
+        Route::post('otp/resend', [OtpController::class, 'resend'])->middleware('throttle:10,60')->name('otp.resend');
         Route::get('forgot-password', [ForgotPasswordController::class, 'create'])->name('password.forgot');
         Route::post('forgot-password', [ForgotPasswordController::class, 'store'])->middleware('throttle:6,1');
     });

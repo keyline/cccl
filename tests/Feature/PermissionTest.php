@@ -36,12 +36,15 @@ class PermissionTest extends TestCase
     /** Fails if someone adds an admin page and forgets to protect it. */
     public function test_every_admin_page_is_protected(): void
     {
-        $open = ['admin/login', 'admin/forgot-password', 'admin/reset-password', 'admin/set-password'];
+        $open = ['admin/login', 'admin/otp', 'admin/otp/resend', 'admin/forgot-password', 'admin/reset-password', 'admin/set-password'];
 
         foreach (Route::getRoutes() as $route) {
             $uri = str_replace('/{token}', '', $route->uri());
 
             if (! str_starts_with($uri, 'admin') || in_array($uri, $open, true)) {
+                if (in_array($uri, ['admin/otp', 'admin/otp/resend'], true)) {
+                    $this->assertContains('guest', $route->gatherMiddleware(), "/{$uri} must be guest-only.");
+                }
                 continue;
             }
 

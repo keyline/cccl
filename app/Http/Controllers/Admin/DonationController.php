@@ -6,6 +6,7 @@ use App\Enums\DonationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
 use App\Models\Donation;
+use App\Models\ActivityLog;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -41,6 +42,9 @@ class DonationController extends Controller
     public function export(Request $request): StreamedResponse
     {
         $filters = $this->filters($request);
+        ActivityLog::record('donations.exported', $request->user(), null, [
+            'filtered' => count(array_filter($filters, fn ($value) => $value !== null && $value !== '')) > 0,
+        ]);
         $donations = $this->query(Campaign::current(), $filters)->lazyById(500);
 
         return Response::streamDownload(function () use ($donations) {

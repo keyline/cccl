@@ -1,0 +1,145 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\DonationStatus;
+use App\Enums\ParticipantStatus;
+use App\Models\Campaign;
+use App\Models\Donation;
+use App\Models\Participant;
+use App\Models\PaypalEvent;
+use App\Models\Vote;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Tests\TestCase;
+
+class PayPalWebhookTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Donation $donation;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed();
+        config([
+            'services.paypal.client_id' => 'client',
+            'services.paypal.secret' => 'secret',
+            'services.paypal.webhook_id' => 'webhook-1',
+            'services.paypal.base_url' => 'https://api-m.sandbox.paypal.com',
+        ]);
+        $campaign = Campaign::current();
+        $campaign->update(['voting_enabled' => true]);
+        $dancer = Participant::factory()->for($campaign)->create(['status' => ParticipantStatus::Approved]);
+        $this->donation = Donation::factory()->for($campaign)->for($dancer, 'participant')->create([
+            'amount_cents' => 5000,
+            'paypal_order_id' => 'ORDER-123',
+        ]);
+    }
+
+    public function test_verified_capture_and_refund_are_idempotent(): void
+    {
+        Http::fake(function ($request) {
+            if (str_ends_with($request->url(), '/v1/oauth2/token')) {
+                return Http::response(['access_token' => 'token']);
+            }
+            if (str_ends_with($request->url(), '/verify-webhook-signature')) {
+                return Http::response(['verification_status' => 'SUCCESS']);
+            }
+            return Http::response([
+                'id' => 'ORDER-123',
+                'purchase_units' => [[
+                    'custom_id' => $this->donation->reference,
+                    'payments' => ['captures' => [[
+                        'id' => 'CAPTURE-123',
+                        'status' => 'COMPLETED',
+                        'amount' => ['currency_code' => 'USD', 'value' => '50.00'],
+                    ]]],
+                ]],
+            ]);
+        });
+
+        $capture = [
+            'id' => 'EVENT-1',
+            'event_type' => 'PAYMENT.CAPTURE.COMPLETED',
+            'resource' => [
+                'id' => 'CAPTURE-123',
+                'supplementary_data' => ['related_ids' => ['order_id' => 'ORDER-123']],
+            ],
+        ];
+        $this->postJson(route('paypal.webhook'), $capture, $this->headers())->assertOk();
+        $this->postJson(route('paypal.webhook'), $capture, $this->headers())->assertOk();
+        $this->assertSame(DonationStatus::Completed, $this->donation->fresh()->status);
+        $this->assertSame(5000, Donation::totalCents());
+        $this->assertSame(50, Vote::sole()->quantity);
+
+        $refund = [
+            'id' => 'EVENT-2',
+            'event_type' => 'PAYMENT.CAPTURE.REFUNDED',
+            'resource' => [
+                'id' => 'REFUND-123',
+                'amount' => ['currency_code' => 'USD', 'value' => '20.00'],
+                'supplementary_data' => ['related_ids' => ['capture_id' => 'CAPTURE-123']],
+            ],
+        ];
+        $this->postJson(route('paypal.webhook'), $refund, $this->headers())->assertOk();
+        $this->postJson(route('paypal.webhook'), $refund, $this->headers())->assertOk();
+        $this->postJson(route('paypal.webhook'), [...$refund, 'id' => 'EVENT-3'], $this->headers())->assertOk();
+        $this->assertSame(DonationStatus::PartiallyRefunded, $this->donation->fresh()->status);
+        $this->assertSame(2000, $this->donation->fresh()->refunded_cents);
+        $this->assertSame(3000, Donation::totalCents());
+        $this->assertSame(30, Vote::sole()->fresh()->quantity);
+        $this->assertSame(3, PaypalEvent::count());
+    }
+
+    public function test_unverified_webhook_cannot_change_money(): void
+    {
+        Http::fake([
+            '*/v1/oauth2/token' => Http::response(['access_token' => 'token']),
+            '*/verify-webhook-signature' => Http::response(['verification_status' => 'FAILURE']),
+        ]);
+        $this->postJson(route('paypal.webhook'), [
+            'id' => 'EVENT-1',
+            'event_type' => 'PAYMENT.CAPTURE.COMPLETED',
+            'resource' => ['id' => 'CAPTURE-123'],
+        ], $this->headers())->assertUnauthorized();
+        $this->assertSame(DonationStatus::Created, $this->donation->fresh()->status);
+        $this->assertSame(0, PaypalEvent::count());
+    }
+
+    public function test_verified_reversal_removes_confirmed_money(): void
+    {
+        $this->donation->forceFill([
+            'status' => DonationStatus::Completed,
+            'paypal_capture_id' => 'CAPTURE-123',
+        ])->save();
+        Http::fake([
+            '*/v1/oauth2/token' => Http::response(['access_token' => 'token']),
+            '*/verify-webhook-signature' => Http::response(['verification_status' => 'SUCCESS']),
+        ]);
+
+        $this->postJson(route('paypal.webhook'), [
+            'id' => 'EVENT-REVERSAL',
+            'event_type' => 'PAYMENT.CAPTURE.REVERSED',
+            'resource' => [
+                'id' => 'CAPTURE-123',
+                'amount' => ['currency_code' => 'USD', 'value' => '50.00'],
+            ],
+        ], $this->headers())->assertOk();
+
+        $this->assertSame(DonationStatus::Reversed, $this->donation->fresh()->status);
+        $this->assertSame(0, Donation::totalCents());
+    }
+
+    private function headers(): array
+    {
+        return [
+            'PayPal-Transmission-Id' => 'transmission',
+            'PayPal-Transmission-Time' => '2026-12-18T00:00:00Z',
+            'PayPal-Transmission-Sig' => 'signature',
+            'PayPal-Cert-Url' => 'https://api-m.sandbox.paypal.com/cert',
+            'PayPal-Auth-Algo' => 'SHA256withRSA',
+        ];
+    }
+}

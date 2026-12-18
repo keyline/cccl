@@ -4,6 +4,7 @@ Read both before building anything:
 
 - `docs/01-PROJECT-PLAN.md`: scope, permissions, database, PayPal rules, phases
 - `docs/02-DESIGN-GUIDELINES.md`: mobile-first rules, wording, colors, animation
+- `docs/03-APPLICATION-SECURITY.md`: security rules, verification and release gates
 
 ## Rules that must not be broken
 

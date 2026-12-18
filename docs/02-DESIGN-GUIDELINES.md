@@ -113,7 +113,7 @@ All are free. Host the files on our own server.
 | Button | 20 px | 20 px | 700 |
 | Help text and labels | 16 px | 16 px | 400 or 700 |
 
-- **16 px is the smallest text allowed**, including in admin tables.
+- **Public pages use 16 px as the smallest text.** Admin navigation, labels, and tables may use 14 px for a compact desktop dashboard.
 - Line height is 1.5 for body text and 1.2 for titles.
 - Keep lines under about 65 characters. Align text left.
 - Do not use all capitals, italics or thin weights.
@@ -587,7 +587,7 @@ Build these Blade components once and reuse them: `button`, `field`, `photo-fiel
 - [ ] Can a new person say what this screen is for in three seconds?
 - [ ] Is there only one main button?
 - [ ] Are all words simple and the same as in section 5?
-- [ ] Is all text 16 px or larger?
+- [ ] Is public page text at least 16 px, and admin text at least 14 px?
 - [ ] Does every icon and status have a word?
 - [ ] Is text on bright colors navy?
 - [ ] Was it checked on a real iPhone and a real Android phone?

@@ -20,7 +20,7 @@ use Illuminate\Notifications\Notifiable;
  * never from form data.
  */
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'admin_otp_code', 'admin_otp_hash', 'admin_otp_expires_at', 'admin_otp_sent_at', 'admin_otp_attempts'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -38,6 +38,8 @@ class User extends Authenticatable
             'role' => UserRole::class,
             'is_active' => 'boolean',
             'last_login_at' => 'datetime',
+            'admin_otp_expires_at' => 'datetime',
+            'admin_otp_sent_at' => 'datetime',
         ];
     }
 

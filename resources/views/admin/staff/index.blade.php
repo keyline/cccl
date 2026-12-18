@@ -1,9 +1,10 @@
 <x-layouts.admin :title="__('Admins')">
+    <div class="admin-detail">
     <x-button :href="route('admin.staff.create')" class="mb-6"><x-icon name="plus" />{{ __('Invite an admin') }}</x-button>
 
-    <ul class="grid gap-4">
+    <ul class="divide-y divide-line overflow-hidden rounded-[8px] border border-line bg-white">
         @foreach ($staff as $person)
-            <li class="flex flex-col gap-4 rounded-card bg-white p-5 shadow-card sm:flex-row sm:items-center sm:justify-between">
+            <li class="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div class="min-w-0">
                     <p class="text-[1.25rem] font-bold">{{ $person->name }}@if ($person->is(auth()->user())) ({{ __('you') }})@endif</p>
                     <p class="break-all text-text-soft">{{ $person->email }}</p>
@@ -38,4 +39,5 @@
             </li>
         @endforeach
     </ul>
+    </div>
 </x-layouts.admin>

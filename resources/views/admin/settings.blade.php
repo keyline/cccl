@@ -8,11 +8,12 @@
     $dollars = fn (int $cents) => intdiv($cents, 100);
 @endphp
 <x-layouts.admin :title="__('Settings')">
-    <div class="grid gap-4 lg:grid-cols-2">
+    <div class="admin-detail">
+    <div class="grid gap-3 lg:grid-cols-2">
         @foreach ($switches as [$switch, $question, $turnOn, $turnOff, $ask, $detail, $yes])
-            <section class="flex flex-col justify-between gap-4 rounded-card bg-white p-5 shadow-card">
+            <section class="flex flex-col justify-between gap-3 rounded-[8px] border border-line bg-white p-4">
                 <div>
-                    <h2 class="text-[1.25rem]!">{{ $question }}</h2>
+                    <h2>{{ $question }}</h2>
                     <x-status-label :tone="$campaign->{$switch} ? 'good' : 'neutral'" :icon="$campaign->{$switch} ? null : 'x'" class="mt-3">{{ $campaign->{$switch} ? __('Yes') : __('No') }}</x-status-label>
                 </div>
                 @if ($campaign->{$switch})
@@ -27,7 +28,7 @@
         @endforeach
     </div>
 
-    <form method="POST" action="{{ route('admin.settings.update') }}" class="mt-8"
+    <form method="POST" action="{{ route('admin.settings.update') }}" class="mt-5"
         x-data="{ title: @js(old('title', $campaign->title)), tagline: @js(old('tagline', $campaign->tagline) ?? ''), story: @js(old('story', $campaign->story)) }">
         @csrf
         @method('PUT')
@@ -36,7 +37,7 @@
             <x-message tone="bad" class="mb-6">{{ __('Not saved yet. Please fix the parts marked in red.') }}</x-message>
         @endif
 
-        <section class="rounded-card bg-white p-5 shadow-card sm:p-8">
+        <section class="rounded-[8px] border border-line bg-white p-4">
             <h2 class="mb-6">{{ __('Words on the first page') }}</h2>
             <div class="grid gap-8 lg:grid-cols-2">
                 <div class="grid content-start gap-6">
@@ -57,7 +58,7 @@
             </div>
         </section>
 
-        <section class="mt-6 rounded-card bg-white p-5 shadow-card sm:p-8">
+        <section class="mt-4 rounded-[8px] border border-line bg-white p-4">
             <h2>{{ __('Event details') }}</h2>
             <p class="mt-1 mb-6 text-text-soft">{{ __('If you leave a box empty, it does not show on the site.') }}</p>
             <div class="grid gap-6 lg:grid-cols-2">
@@ -72,7 +73,7 @@
             </div>
         </section>
 
-        <section class="mt-6 rounded-card bg-white p-5 shadow-card sm:p-8">
+        <section class="mt-4 rounded-[8px] border border-line bg-white p-4">
             <h2>{{ __('Donation amounts') }}</h2>
             <p class="mt-1 mb-6 text-text-soft">{{ __('Whole dollars only. People can also type their own amount.') }}</p>
             <div class="grid max-w-[560px] grid-cols-2 gap-4">
@@ -84,7 +85,7 @@
             </div>
         </section>
 
-        <section class="mt-6 rounded-card bg-white p-5 shadow-card sm:p-8">
+        <section class="mt-4 rounded-[8px] border border-line bg-white p-4">
             <h2>{{ __('Tax and legal words') }}</h2>
             <p class="mt-1 mb-6 text-text-soft">{{ __('Use only words that your lawyer or accountant approved. If you leave a box empty, nothing shows on the site.') }}</p>
             <div class="grid max-w-[560px] gap-6">
@@ -95,4 +96,5 @@
 
         <div class="mt-6"><x-button>{{ __('Save settings') }}</x-button></div>
     </form>
+    </div>
 </x-layouts.admin>

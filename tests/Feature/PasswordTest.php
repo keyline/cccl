@@ -39,9 +39,10 @@ class PasswordTest extends TestCase
         $this->get($url)->assertOk()->assertSee('Set your password')->assertSee('rana@example.com');
 
         $token = basename(parse_url($url, PHP_URL_PATH));
-        $this->post('/admin/set-password', $this->form($user, $token))->assertRedirect('/admin');
+        $this->post('/admin/set-password', $this->form($user, $token))->assertRedirect('/admin/login');
 
-        $this->assertAuthenticatedAs($user);
+        $this->assertGuest();
+        $this->get('/admin')->assertRedirect('/admin/login');
         $this->assertTrue(Hash::check(self::NEW, $user->fresh()->password));
         $this->assertFalse($user->fresh()->isSuperAdmin());
     }
@@ -75,7 +76,8 @@ class PasswordTest extends TestCase
         $this->get($link)->assertOk()->assertSee('Choose a new password');
 
         $token = basename(parse_url($link, PHP_URL_PATH));
-        $this->post('/admin/reset-password', $this->form($user, $token))->assertRedirect('/admin');
+        $this->post('/admin/reset-password', $this->form($user, $token))->assertRedirect('/admin/login');
+        $this->assertGuest();
         $this->assertTrue(Hash::check(self::NEW, $user->fresh()->password));
     }
 

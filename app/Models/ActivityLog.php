@@ -44,6 +44,8 @@ class ActivityLog extends Model
             'staff.invited' => __('invited :name to help', ['name' => $name]),
             'staff.link_sent' => __('sent a new link to :name', ['name' => $name]),
             'staff.password_set' => __('set a new password'),
+            'staff.login' => __('logged in'),
+            'donations.exported' => __('downloaded a donation report'),
             'staff.off' => __('turned off the login of :name', ['name' => $name]),
             'staff.on' => __('turned on the login of :name', ['name' => $name]),
             'settings.changed' => __('changed the settings: :list', ['list' => implode(', ', $this->details['changed'] ?? [])]),

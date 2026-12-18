@@ -18,12 +18,12 @@ class DemoSeeder extends Seeder
             throw new \RuntimeException('DemoSeeder creates logins with a known password. It must not run on a public server.');
         }
 
-        if (User::where('email', 'super@example.com')->exists()) {
+        if (User::where('email', 'alolika@keylines.in')->exists()) {
             return;
         }
 
         User::factory()->superAdmin()->create([
-            'name' => 'Sam Super', 'email' => 'super@example.com', 'password' => self::PASSWORD,
+            'name' => 'Sam Super', 'email' => 'alolika@keylines.in', 'password' => self::PASSWORD,
         ]);
         User::factory()->create([
             'name' => 'Ana Admin', 'email' => 'admin@example.com', 'password' => self::PASSWORD,
