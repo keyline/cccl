@@ -21,6 +21,9 @@ jobs:
   verify:
     name: Test and audit
     runs-on: ubuntu-latest
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
     services:
       mysql:
         image: mysql:8.0
@@ -53,8 +56,6 @@ jobs:
 
       - name: Run feature tests
         env:
-          APP_ENV: testing
-          APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
           DB_CONNECTION: mysql
           DB_HOST: 127.0.0.1
           DB_PORT: 3306
@@ -99,6 +100,10 @@ jobs:
           coverage: none
 
       - name: Install Composer dependencies
+        # Composer runs artisan package:discover on the build runner. The server
+        # keeps its own production .env and validates it after deployment.
+        env:
+          APP_ENV: testing
         run: |
           composer install \
             --no-dev \
