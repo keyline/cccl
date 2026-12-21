@@ -21,6 +21,7 @@ jobs:
   verify:
     name: Test and audit
     runs-on: ubuntu-latest
+
     env:
       APP_ENV: testing
       APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
@@ -44,7 +45,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@bf6b4fbd49ca58e4602d1e84afbd3f7d6820020
+        uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
           extensions: ctype, curl, dom, fileinfo, mbstring, openssl, pdo, pdo_mysql, tokenizer, xml, zip, bcmath, gd, intl
@@ -94,7 +95,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
 
       - name: Setup PHP
-        uses: shivammathur/setup-php@bf6b4fbd49ca58e4602d1e84afbd3f7d6820020
+        uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
           extensions: ctype, curl, dom, fileinfo, mbstring, openssl, pdo, pdo_mysql, tokenizer, xml, zip, bcmath, gd, intl
@@ -117,10 +118,11 @@ jobs:
           node-version: '22'
           cache: npm
 
+      - name: Install Node dependencies
+        run: npm ci --ignore-scripts
+
       - name: Build frontend assets
-        run: |
-          npm ci --ignore-scripts
-          npm run build
+        run: npm run build
 
       - name: Verify Vite manifest
         run: test -f public/build/manifest.json
@@ -132,8 +134,10 @@ jobs:
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
+
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
+
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
 
