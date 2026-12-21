@@ -160,10 +160,13 @@ jobs:
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
           DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
         run: |
+          # cPanel writes the domain's PHP handler into public/.htaccess.
+          # Keep the server copy so deployments cannot reset web PHP.
           rsync -az \
             --exclude='.env' \
             --exclude='storage/' \
             --exclude='public/storage' \
+            --exclude='/public/.htaccess' \
             --exclude='.git/' \
             --exclude='node_modules/' \
             --exclude='tests/' \

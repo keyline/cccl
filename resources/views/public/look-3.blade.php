@@ -4,7 +4,6 @@
     $schedule = $campaign->scheduleLines();
     $raised = intdiv($raisedCents, 100);
     $date = $campaign->event_date->format('l, F j, Y');
-    $titleParts = preg_split('/\b(for)\b/ui', $campaign->title, 2, PREG_SPLIT_DELIM_CAPTURE);
 @endphp
 <x-layouts.public :title="$campaign->title" :campaign="$campaign" :tabs="false" :description="__('A live dance competition on :date in Miami, to help children with cancer. Register to dance, or cheer for a dancer.', ['date' => $date])">
     <x-slot:header>
@@ -14,12 +13,14 @@
                 <a class="l3-brand" href="#main" aria-label="{{ __('Go to the top of the page') }}"><x-logo on="dark" class="l3-logo" /></a>
                 <button class="l3-menu-toggle" type="button" aria-expanded="false" aria-controls="l3-menu" aria-label="{{ __('Open menu') }}" data-open-label="{{ __('Open menu') }}" data-close-label="{{ __('Close menu') }}" data-l3-menu-toggle>
                     <span class="l3-menu-lines" aria-hidden="true"><span></span><span></span><span></span></span>
+                    <span class="l3-menu-word" aria-hidden="true" data-l3-menu-word data-menu-word="{{ __('Menu') }}" data-close-word="{{ __('Close') }}">{{ __('Menu') }}</span>
+                    <span class="l3-menu-art" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></span>
                     <span class="sr-only" data-l3-menu-label>{{ __('Open menu') }}</span>
                 </button>
                 @if ($open)
-                    <a class="l3-header-action" href="{{ route('sign-up') }}">{{ __('Register now') }} <span aria-hidden="true">↗</span></a>
+                    <a class="l3-header-action" href="{{ route('sign-up') }}">{{ __('Register now') }} <span aria-hidden="true">&#8599;</span></a>
                 @else
-                    <a class="l3-header-action" href="#dancers">{{ __('Meet the dancers') }} <span aria-hidden="true">↗</span></a>
+                    <a class="l3-header-action" href="#dancers">{{ __('Meet the dancers') }} <span aria-hidden="true">&#8599;</span></a>
                 @endif
             </div>
         </header>
@@ -42,14 +43,14 @@
                     @else
                         <p>{{ __('Donating opens soon') }}</p>
                     @endif
-                    <a href="#dancers">{{ __('Meet the dancers') }} <span aria-hidden="true">↗</span></a>
+                    <a href="#dancers">{{ __('Meet the dancers') }} <span aria-hidden="true">&#8599;</span></a>
                 </aside>
                 <div class="l3-menu-footer">
                     @if ($open)<a href="{{ route('sign-up') }}">{{ __('Register now') }}</a>@endif
                     <a href="{{ route('privacy') }}">{{ __('Privacy') }}</a>
                 </div>
             </div>
-            <button class="l3-menu-close" type="button" data-l3-menu-close>{{ __('Close menu') }} <span aria-hidden="true">×</span></button>
+            <button class="l3-menu-close" type="button" data-l3-menu-close>{{ __('Close menu') }} <span aria-hidden="true">&times;</span></button>
         </div>
     </x-slot:header>
 
@@ -61,10 +62,9 @@
             <div class="l3-pointer-glow" aria-hidden="true"></div>
             <div class="l3-hero-content l3-wrap">
                 <p class="l3-kicker l3-kicker-light">{{ __('48th Miami Lebanese Festival') }}</p>
-                <h1 id="l3-title"><span>{{ __('We believe') }}</span><span class="l3-word-frame"><em>@if (count($titleParts) === 3){{ $titleParts[0] }}<span class="l3-for-word">f<span class="l3-for-o" data-l3-photo-origin>o<img src="{{ asset('images/festival-dance-small.webp') }}" width="48" height="48" alt="" fetchpriority="high"></span>r</span>{{ $titleParts[2] }}@else{{ $campaign->title }}@endif</em></span><span>{{ __('can make a difference.') }}</span></h1>
+                <h1 id="l3-title" aria-label="{{ $campaign->title }}"><span>{{ __('We believe') }}</span><span class="l3-word-frame"><em>@if (str_starts_with($campaign->title, 'Dance'))<span class="l3-dance-d" data-l3-photo-origin><svg viewBox="0 0 776 708" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="l3-d-counter"><path transform="translate(0 708) scale(1 -1)" d="M342 690Q296 690 282 673Q268 656 268 604L268 104Q268 52 282.5 35Q297 18 343 18Q427 18 475.5 57.5Q524 97 545 173Q566 249 566 358Q566 470 543.5 543.5Q521 617 472 653.5Q423 690 342 690Z"/></clipPath></defs><image href="{{ asset('images/festival-dance-small.webp') }}" x="268" y="18" width="298" height="672" preserveAspectRatio="xMidYMid slice" clip-path="url(#l3-d-counter)"/><path transform="translate(0 708) scale(1 -1)" fill="currentColor" fill-rule="evenodd" d="M343 708Q540 708 636 618.5Q732 529 732 362Q732 253 685 171.5Q638 90 548.5 45Q459 0 334 0Q318 0 292 1Q266 2 238 2.5Q210 3 188 3Q144 3 101.5 2.5Q59 2 34 0L34 20Q66 22 82 28Q98 34 103.5 52Q109 70 109 106L109 602Q109 639 103.5 656.5Q98 674 81.5 680.5Q65 687 34 688L34 708Q59 707 101.5 705.5Q144 704 186 705Q222 706 267.5 707Q313 708 343 708ZM342 690Q296 690 282 673Q268 656 268 604L268 104Q268 52 282.5 35Q297 18 343 18Q427 18 475.5 57.5Q524 97 545 173Q566 249 566 358Q566 470 543.5 543.5Q521 617 472 653.5Q423 690 342 690Z"/></svg></span>{{ mb_substr($campaign->title, 1) }}@else{{ $campaign->title }}@endif</em></span><span>{{ __('can make a difference.') }}</span></h1>
                 <p class="l3-hero-intro">{{ __('Join a live dance competition and help children with cancer. Come alone or bring your team.') }}</p>
-                <a class="l3-hero-down" href="#l3-photo" data-l3-scroll-cue>{{ __('Scroll to explore') }} <span aria-hidden="true">↓</span></a>
-                <x-stop-motion class="l3-motion-control" />
+                <a class="l3-hero-down" href="#l3-photo" data-l3-scroll-cue>{{ __('Scroll to explore') }} <span aria-hidden="true">&#8595;</span></a>
             </div>
         </section>
 
@@ -82,21 +82,21 @@
         </div>
         </div>
 
-        <section class="l3-feature" aria-label="{{ __('Support the dancers') }}"><div class="l3-wrap l3-feature-inner"><div><p class="l3-kicker">{{ __('Join the movement') }}</p><h2>{{ __('You can make a difference.') }}</h2><p>{{ __('Choose a dancer to cheer on, or join the dance yourself.') }}</p></div><div class="l3-feature-actions"><a class="l3-button l3-button-navy" href="#dancers">{{ __('Meet the dancers') }} <span aria-hidden="true">↗</span></a>@if ($open)<a class="l3-text-link" href="{{ route('sign-up') }}">{{ __('Register now') }} <span aria-hidden="true">↗</span></a>@else<p>{{ __('Registration is not open right now') }}</p>@endif</div></div></section>
+        <section class="l3-feature" aria-label="{{ __('Support the dancers') }}"><div class="l3-wrap l3-feature-inner"><div><p class="l3-kicker">{{ __('Join the movement') }}</p><h2>{{ __('You can make a difference.') }}</h2><p>{{ __('Choose a dancer to cheer on, or join the dance yourself.') }}</p></div><div class="l3-feature-actions"><a class="l3-button l3-button-navy" href="#dancers">{{ __('Meet the dancers') }} <span aria-hidden="true">&#8599;</span></a>@if ($open)<a class="l3-text-link" href="{{ route('sign-up') }}">{{ __('Register now') }} <span aria-hidden="true">&#8599;</span></a>@else<p>{{ __('Registration is not open right now') }}</p>@endif</div></div></section>
 
         <section id="event" class="l3-event l3-section" aria-labelledby="l3-event-title">
             <div class="l3-wrap l3-event-grid">
                 <div>
                     <p class="l3-kicker">{{ __('Join us in Miami') }}</p>
                     <h2 id="l3-event-title">{{ __('A day to dance. A cause to come together for.') }}</h2>
-                    <p class="l3-lead">{{ $date }}@if ($campaign->event_time) <span aria-hidden="true">·</span> {{ $campaign->event_time }}@endif</p>
+                    <p class="l3-lead">{{ $date }}@if ($campaign->event_time) <span aria-hidden="true">&middot;</span> {{ $campaign->event_time }}@endif</p>
                     @if ($days >= 0)<p class="l3-countdown">{{ $days === 0 ? __('It is today!') : trans_choice('1 day to go|:count days to go', $days) }}</p>@endif
                 </div>
                 <div class="l3-event-facts">
                     <div><span>{{ __('Day') }}</span><strong>{{ $date }}</strong></div>
                     @if ($campaign->event_time)<div><span>{{ __('Time') }}</span><strong>{{ $campaign->event_time }}</strong></div>@endif
                     @if ($campaign->venue_address)
-                        <div><span>{{ __('Place') }}</span><strong>{{ $campaign->venue_name }}<br>{{ $campaign->venue_address }}</strong><a href="{{ $campaign->mapUrl() }}" target="_blank" rel="noopener">{{ __('Open the map') }} ↗</a></div>
+                        <div><span>{{ __('Place') }}</span><strong>{{ $campaign->venue_name }}<br>{{ $campaign->venue_address }}</strong><a href="{{ $campaign->mapUrl() }}" target="_blank" rel="noopener">{{ __('Open the map') }} &#8599;</a></div>
                     @endif
                     @if ($campaign->ticket_text)<div><span>{{ __('Festival tickets') }}</span><strong>{{ $campaign->ticket_text }}</strong></div>@endif
                     @unless ($campaign->details_final)<p class="l3-note">{{ __('These details are not final yet. Please check again before the event.') }}</p>@endunless
@@ -117,7 +117,7 @@
                         <li><span class="l3-step-number">0{{ $i + 1 }}</span><h3>{{ $step }}</h3><p>{{ $words }}</p></li>
                     @endforeach
                 </ol>
-                @if ($open)<a class="l3-button l3-button-navy" href="{{ route('sign-up') }}">{{ __('Register now') }} <span aria-hidden="true">↗</span></a>@endif
+                @if ($open)<a class="l3-button l3-button-navy" href="{{ route('sign-up') }}">{{ __('Register now') }} <span aria-hidden="true">&#8599;</span></a>@endif
             </div>
         </section>
 
@@ -166,6 +166,6 @@
             ]) as [$question, $answer])<details><summary>{{ $question }} <span aria-hidden="true">+</span></summary><p>{{ $answer }}</p></details>@endforeach
         </div></div></section>
 
-        @if ($open)<section class="l3-last"><div class="l3-wrap"><p class="l3-kicker l3-kicker-light">{{ __('Join the dance') }}</p><h2>{{ __('Ready to dance?') }}</h2><p>{{ __('It takes a few minutes. Have one photo ready.') }}</p><a class="l3-button l3-button-yellow" href="{{ route('sign-up') }}">{{ __('Register now') }} <span aria-hidden="true">↗</span></a></div></section>@endif
+        @if ($open)<section class="l3-last"><div class="l3-wrap"><p class="l3-kicker l3-kicker-light">{{ __('Join the dance') }}</p><h2>{{ __('Ready to dance?') }}</h2><p>{{ __('It takes a few minutes. Have one photo ready.') }}</p><a class="l3-button l3-button-yellow" href="{{ route('sign-up') }}">{{ __('Register now') }} <span aria-hidden="true">&#8599;</span></a></div></section>@endif
     </div>
 </x-layouts.public>

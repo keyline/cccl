@@ -18,6 +18,8 @@ if (page) {
         const words = value ? toggle.dataset.closeLabel : toggle.dataset.openLabel;
         toggle.setAttribute('aria-label', words);
         toggle.querySelector('[data-l3-menu-label]').textContent = words;
+        const visibleWord = toggle.querySelector('[data-l3-menu-word]');
+        visibleWord.textContent = value ? visibleWord.dataset.closeWord : visibleWord.dataset.menuWord;
     }
 
     function showMenu() {
@@ -129,6 +131,8 @@ if (page && 'IntersectionObserver' in window) {
     const glow = page.querySelector('.l3-pointer-glow');
     const pattern = page.querySelector('.l3-hero-pattern');
     const photoOrigin = page.querySelector('[data-l3-photo-origin]');
+    const wordFrame = page.querySelector('.l3-word-frame');
+    const photoBanner = page.querySelector('.l3-photo-banner');
     const story = page.querySelector('.l3-story');
     const steps = page.querySelector('.l3-steps');
     const header = document.querySelector('.l3-header');
@@ -136,6 +140,7 @@ if (page && 'IntersectionObserver' in window) {
     let scrollFrame = 0;
     let pointerFrame = 0;
     let pointerPosition = null;
+    let wordFocus = null;
     const visible = new Set();
 
     const sceneWatcher = new IntersectionObserver((entries) => {
@@ -161,23 +166,44 @@ if (page && 'IntersectionObserver' in window) {
             const travel = Math.max(1, stage.offsetHeight - pin.offsetHeight);
             const progress = clamp((header.offsetHeight - stage.getBoundingClientRect().top) / travel);
             const reveal = clamp((progress - 0.08) / 0.72);
+            const zoomProgress = clamp(progress / 0.8);
+            const zoomEase = zoomProgress * zoomProgress * (3 - 2 * zoomProgress);
+            const photoProgress = clamp((progress - 0.68) / 0.32);
+
+            if (!wordFocus && photoOrigin && wordFrame) {
+                const dBox = photoOrigin.getBoundingClientRect();
+                const pinBox = pin.getBoundingClientRect();
+                wordFocus = {
+                    x: pinBox.left + pinBox.width / 2 - (dBox.left + dBox.width / 2),
+                    y: pinBox.top + pinBox.height / 2 - (dBox.top + dBox.height / 2) + 35,
+                };
+                page.style.setProperty('--l3-word-origin-x', `${photoOrigin.offsetLeft + photoOrigin.offsetWidth / 2}px`);
+                page.style.setProperty('--l3-word-origin-y', `${photoOrigin.offsetTop + photoOrigin.offsetHeight / 2}px`);
+            }
 
             hero.inert = reveal > 0.95;
-            const pinBox = pin.getBoundingClientRect();
-            const originBox = photoOrigin?.getBoundingClientRect();
-            const originX = originBox ? originBox.left + originBox.width / 2 - (pinBox.left + pinBox.width / 2) : 0;
-            const originY = originBox ? originBox.top + originBox.height / 2 - (pinBox.top + pinBox.height / 2) : 0;
-            const spread = reveal * reveal * (3 - 2 * reveal);
-            const initialRadius = (originBox?.width ?? 36) * 0.2;
-            const finalRadius = Math.hypot(pinBox.width, pinBox.height);
+            // Start the expanding photo on the visible circular image, not on
+            // the font's taller line box around the letter. Clip coordinates
+            // belong to the banner, which can differ from the sticky pin.
+            const originBox = photoOrigin?.querySelector('image')?.getBoundingClientRect();
+            const bannerBox = photoBanner?.getBoundingClientRect();
+            const originX = originBox && bannerBox ? originBox.left + originBox.width / 2 - (bannerBox.left + bannerBox.width / 2) : 0;
+            const originY = originBox && bannerBox ? originBox.top + originBox.height / 2 - (bannerBox.top + bannerBox.height / 2) : 0;
+            const spread = photoProgress * photoProgress * (3 - 2 * photoProgress);
+            const initialRadius = (originBox?.width ?? 36) * 0.5;
+            const finalRadius = bannerBox ? Math.hypot(bannerBox.width, bannerBox.height) : 0;
 
             page.style.setProperty('--l3-photo-x', `${originX * (1 - spread)}px`);
             page.style.setProperty('--l3-photo-y', `${originY * (1 - spread)}px`);
             page.style.setProperty('--l3-photo-radius', `${initialRadius + (finalRadius - initialRadius) * spread}px`);
-            page.style.setProperty('--l3-origin-opacity', `${1 - clamp(reveal / 0.28)}`);
-            page.style.setProperty('--l3-word-scale', `${1 + clamp(progress / 0.62) * 0.34}`);
-            page.style.setProperty('--l3-caption-opacity', `${clamp((progress - 0.48) / 0.3)}`);
-            page.style.setProperty('--l3-intro-opacity', `${1 - clamp((progress - 0.38) / 0.35)}`);
+            page.style.setProperty('--l3-origin-opacity', `${1 - clamp(photoProgress / 0.18)}`);
+            page.style.setProperty('--l3-photo-overlay-opacity', `${clamp(photoProgress / 0.18)}`);
+            page.style.setProperty('--l3-word-scale', `${1 + zoomEase * 6.5}`);
+            page.style.setProperty('--l3-word-x', `${(wordFocus?.x ?? 0) * zoomEase}px`);
+            page.style.setProperty('--l3-word-y', `${(wordFocus?.y ?? 0) * zoomEase}px`);
+            page.style.setProperty('--l3-caption-opacity', `${clamp((progress - 0.92) / 0.08)}`);
+            page.style.setProperty('--l3-support-opacity', `${1 - clamp((progress - 0.12) / 0.25)}`);
+            page.style.setProperty('--l3-word-opacity', `${1 - clamp((progress - 0.84) / 0.12)}`);
             page.style.setProperty('--l3-hero-y', `${-progress * 35}px`);
             page.style.setProperty('--l3-pattern-y', `${-progress * 45}px`);
         }
@@ -200,6 +226,12 @@ if (page && 'IntersectionObserver' in window) {
 
     function syncMotion() {
         const enabled = active();
+        wordFocus = null;
+        page.style.removeProperty('--l3-word-scale');
+        page.style.removeProperty('--l3-word-x');
+        page.style.removeProperty('--l3-word-y');
+        page.style.removeProperty('--l3-word-origin-x');
+        page.style.removeProperty('--l3-word-origin-y');
         page.classList.toggle('l3-scroll-active', enabled);
         glow?.classList.remove('l3-glow-on');
         if (enabled) queueScroll();
@@ -220,9 +252,11 @@ if (page && 'IntersectionObserver' in window) {
             page.style.removeProperty('--l3-photo-x');
             page.style.removeProperty('--l3-photo-radius');
             page.style.removeProperty('--l3-origin-opacity');
+            page.style.removeProperty('--l3-photo-overlay-opacity');
             page.style.removeProperty('--l3-word-scale');
             page.style.removeProperty('--l3-caption-opacity');
-            page.style.removeProperty('--l3-intro-opacity');
+            page.style.removeProperty('--l3-support-opacity');
+            page.style.removeProperty('--l3-word-opacity');
             page.style.removeProperty('--l3-hero-y');
             page.style.removeProperty('--l3-pattern-y');
             story?.style.removeProperty('--l3-story-y');
