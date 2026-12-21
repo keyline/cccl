@@ -18,7 +18,7 @@
         <x-button type="submit" kind="second" class="sm:w-full" id="resend-code" :disabled="$secondsUntilResend > 0">{{ __('Resend code') }} <span id="resend-countdown"></span></x-button>
     </form>
     <a href="{{ route('admin.login') }}" class="link mt-4 block text-center text-sm">{{ __('Start over') }}</a>
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         const button = document.getElementById('resend-code');
         const countdown = document.getElementById('resend-countdown');
         let seconds = {{ $secondsUntilResend }};

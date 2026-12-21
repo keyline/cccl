@@ -26,6 +26,7 @@ class PayPalWebhookTest extends TestCase
         config([
             'services.paypal.client_id' => 'client',
             'services.paypal.secret' => 'secret',
+            'services.paypal.merchant_id' => 'MERCHANT-123',
             'services.paypal.webhook_id' => 'webhook-1',
             'services.paypal.base_url' => 'https://api-m.sandbox.paypal.com',
         ]);
@@ -50,6 +51,7 @@ class PayPalWebhookTest extends TestCase
             return Http::response([
                 'id' => 'ORDER-123',
                 'purchase_units' => [[
+                    'payee' => ['merchant_id' => 'MERCHANT-123'],
                     'custom_id' => $this->donation->reference,
                     'payments' => ['captures' => [[
                         'id' => 'CAPTURE-123',
@@ -129,6 +131,28 @@ class PayPalWebhookTest extends TestCase
         ], $this->headers())->assertOk();
 
         $this->assertSame(DonationStatus::Reversed, $this->donation->fresh()->status);
+        $this->assertSame(0, Donation::totalCents());
+    }
+
+    public function test_partial_reversal_allows_later_adjustment_without_overstating_money(): void
+    {
+        $this->donation->forceFill([
+            'status' => DonationStatus::Completed, 'paypal_capture_id' => 'CAPTURE-123',
+        ])->save();
+        Http::fake([
+            '*/v1/oauth2/token' => Http::response(['access_token' => 'token']),
+            '*/verify-webhook-signature' => Http::response(['verification_status' => 'SUCCESS']),
+        ]);
+        foreach ([['EVENT-REV-1', 'REV-1', '20.00'], ['EVENT-REV-2', 'REV-2', '30.00']] as [$event, $id, $amount]) {
+            $this->postJson(route('paypal.webhook'), [
+                'id' => $event, 'event_type' => 'PAYMENT.CAPTURE.REVERSED',
+                'resource' => [
+                    'id' => $id, 'amount' => ['currency_code' => 'USD', 'value' => $amount],
+                    'supplementary_data' => ['related_ids' => ['capture_id' => 'CAPTURE-123']],
+                ],
+            ], $this->headers())->assertOk();
+        }
+        $this->assertSame(5000, $this->donation->fresh()->refunded_cents);
         $this->assertSame(0, Donation::totalCents());
     }
 

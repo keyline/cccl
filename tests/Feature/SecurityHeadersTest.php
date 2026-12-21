@@ -13,6 +13,8 @@ class SecurityHeadersTest extends TestCase
             ->assertHeader('X-Frame-Options', 'DENY')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
         $this->assertStringContainsString("frame-ancestors 'none'", $response->headers->get('Content-Security-Policy'));
+        $this->assertStringNotContainsString("script-src 'self' 'unsafe-inline'", $response->headers->get('Content-Security-Policy'));
+        $this->assertMatchesRegularExpression("/script-src 'self' 'nonce-[^']+'/", $response->headers->get('Content-Security-Policy'));
     }
 
     public function test_admin_login_cannot_be_cached(): void

@@ -4,12 +4,14 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response
     {
+        Vite::useCspNonce();
         $response = $next($request);
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -21,7 +23,7 @@ class SecurityHeaders
             "object-src 'none'",
             "frame-ancestors 'none'",
             "form-action 'self' https://www.paypal.com https://www.sandbox.paypal.com",
-            "script-src 'self' 'unsafe-inline' https://www.paypal.com https://www.sandbox.paypal.com https://*.paypalobjects.com",
+            "script-src 'self' 'nonce-".Vite::cspNonce()."' https://www.paypal.com https://www.sandbox.paypal.com https://*.paypalobjects.com",
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data: https://www.paypal.com https://www.sandbox.paypal.com https://*.paypalobjects.com",
             "connect-src 'self' https://www.paypal.com https://www.sandbox.paypal.com https://*.paypalobjects.com",

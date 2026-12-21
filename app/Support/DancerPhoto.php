@@ -22,9 +22,6 @@ class DancerPhoto
     /** @return string the path to keep in participants.photo_path */
     public static function store(UploadedFile $file): string
     {
-        // A 10 MB photo can need far more memory than usual while it is open.
-        ini_set('memory_limit', '512M');
-
         try {
             $image = ImageManager::usingDriver(Driver::class)->decodePath($file->getRealPath())->orient();
 
@@ -44,21 +41,16 @@ class DancerPhoto
         }
 
         foreach ($files as $name => $contents) {
-            Storage::disk('public')->put($name, $contents);
+            Storage::disk('dancer_photos')->put($name, $contents);
         }
 
         return $path;
     }
 
-    public static function url(string $path, string $size): string
-    {
-        return Storage::disk('public')->url("{$path}-{$size}.webp");
-    }
-
     public static function delete(?string $path): void
     {
         if ($path) {
-            Storage::disk('public')->delete(array_map(fn ($size) => "{$path}-{$size}.webp", array_keys(self::SIZES)));
+            Storage::disk('dancer_photos')->delete(array_map(fn ($size) => "{$path}-{$size}.webp", array_keys(self::SIZES)));
         }
     }
 }

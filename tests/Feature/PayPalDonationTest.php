@@ -27,8 +27,10 @@ class PayPalDonationTest extends TestCase
         $this->seed();
 
         config([
+            'donations.enabled' => true,
             'services.paypal.client_id' => 'sandbox-client',
             'services.paypal.secret' => 'sandbox-secret',
+            'services.paypal.merchant_id' => 'MERCHANT-123',
             'services.paypal.base_url' => 'https://api-m.sandbox.paypal.com',
         ]);
 
@@ -55,6 +57,7 @@ class PayPalDonationTest extends TestCase
                 'status' => 'COMPLETED',
                 'payer' => ['email_address' => 'donor@example.com', 'name' => ['given_name' => 'Ava', 'surname' => 'Donor']],
                 'purchase_units' => [[
+                    'payee' => ['merchant_id' => 'MERCHANT-123'],
                     'custom_id' => $donation->reference,
                     'payments' => ['captures' => [[
                         'id' => 'CAPTURE-123',
@@ -83,7 +86,7 @@ class PayPalDonationTest extends TestCase
         $this->assertSame(5000, Donation::totalCents());
         $this->assertSame(199, $donation->fee_cents);
         $this->assertSame(50, Vote::sole()->quantity);
-        $this->get($url)->assertOk()->assertSee('Your donation worked.')->assertSee('CAPTURE-123');
+        $this->get($url)->assertOk()->assertSee('Your donation worked.')->assertDontSee('CAPTURE-123');
     }
 
     public function test_amount_and_campaign_rules_are_checked_before_paypal(): void
@@ -95,6 +98,23 @@ class PayPalDonationTest extends TestCase
 
         $this->campaign->update(['donations_open' => false]);
         $this->postJson(route('donations.store', $this->dancer), ['amount' => 50])->assertUnprocessable();
+
+        $this->assertSame(0, Donation::count());
+        Http::assertNothingSent();
+    }
+
+    public function test_environment_switch_keeps_donation_page_and_order_creation_closed(): void
+    {
+        config(['donations.enabled' => false]);
+        Http::fake();
+
+        $this->get($this->dancer->publicUrl())
+            ->assertOk()
+            ->assertSee('Donating opens soon')
+            ->assertDontSee('Choose an amount');
+
+        $this->postJson(route('donations.store', $this->dancer), ['amount' => 50])
+            ->assertUnprocessable();
 
         $this->assertSame(0, Donation::count());
         Http::assertNothingSent();
@@ -126,6 +146,29 @@ class PayPalDonationTest extends TestCase
         $this->assertSame(DonationStatus::Created, $donation->fresh()->status);
         $this->assertSame(0, Donation::totalCents());
         $this->assertSame(0, Vote::count());
+    }
+
+    public function test_a_capture_for_another_merchant_never_counts(): void
+    {
+        $donation = Donation::factory()->for($this->dancer, 'participant')->for($this->campaign)->create([
+            'amount_cents' => 5000, 'paypal_order_id' => 'ORDER-123',
+        ]);
+        Http::fake([
+            '*/v1/oauth2/token' => Http::response(['access_token' => 'token']),
+            '*/v2/checkout/orders/*/capture' => Http::response([
+                'id' => 'ORDER-123',
+                'purchase_units' => [[
+                    'payee' => ['merchant_id' => 'OTHER-MERCHANT'],
+                    'custom_id' => $donation->reference,
+                    'payments' => ['captures' => [[
+                        'id' => 'CAPTURE-123', 'status' => 'COMPLETED',
+                        'amount' => ['currency_code' => 'USD', 'value' => '50.00'],
+                    ]]],
+                ]],
+            ]),
+        ]);
+        $this->postJson(route('donations.capture', $this->dancer), ['order_id' => 'ORDER-123'])->assertStatus(502);
+        $this->assertSame(DonationStatus::Created, $donation->fresh()->status);
     }
 
     public function test_local_demo_mode_completes_without_contacting_paypal(): void

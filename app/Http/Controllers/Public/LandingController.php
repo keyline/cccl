@@ -20,6 +20,12 @@ class LandingController extends Controller
         return view('public.look-2', $this->details());
     }
 
+    /** A third, editorial design for local client review. */
+    public function lookThree(): View
+    {
+        return view('public.look-3', $this->details());
+    }
+
     /** @return array<string, mixed> */
     private function details(): array
     {

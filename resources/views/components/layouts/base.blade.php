@@ -19,7 +19,7 @@
         <meta property="og:image" content="{{ $shareImage ?? asset('images/share.jpg') }}">
         <meta name="twitter:card" content="summary_large_image">
     @endif
-    <script>
+    <script nonce="{{ Vite::cspNonce() }}">
         // Before the page shows: allow "appear" effects, and remember "Stop motion".
         document.documentElement.classList.add('js');
         try { if (localStorage.getItem('motion') === 'off') document.documentElement.classList.add('still'); } catch {}

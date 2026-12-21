@@ -20,7 +20,7 @@ enum DonationStatus: string
      */
     public static function counted(): array
     {
-        return [self::Completed, self::PartiallyRefunded];
+        return [self::Completed, self::PartiallyRefunded, self::Reversed];
     }
 
     public function label(): string

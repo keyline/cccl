@@ -16,7 +16,7 @@
                 </div>
 
                 @php($paypalDemo = app()->environment('local') && config('services.paypal.demo_mode'))
-                @if ($campaign->donations_open && (config('services.paypal.client_id') || $paypalDemo))
+                @if (config('donations.enabled') && $campaign->donations_open && (config('services.paypal.client_id') || $paypalDemo))
                     <section
                         class="rounded-card bg-white p-5 shadow-card"
                         x-data="donateBox({
@@ -82,7 +82,7 @@
             </div>
         </div>
     </div>
-    @if ($campaign->donations_open && config('services.paypal.client_id') && ! $paypalDemo)
+    @if (config('donations.enabled') && $campaign->donations_open && config('services.paypal.client_id') && ! $paypalDemo)
         <script src="https://www.paypal.com/sdk/js?client-id={{ urlencode(config('services.paypal.client_id')) }}&currency=USD&intent=capture&components=buttons"></script>
     @endif
 </x-layouts.public>

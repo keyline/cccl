@@ -95,6 +95,19 @@ class DonationReportTest extends TestCase
         $this->assertStringNotContainsString('Ben Waiting', $csv);
     }
 
+    public function test_csv_export_blocks_formula_prefixes_after_controls_and_spaces(): void
+    {
+        Donation::where('donor_name', 'Ava Donor')->update(['donor_name' => "\t =1+1"]);
+
+        $csv = $this->actingAs($this->admin)
+            ->get(route('admin.donations.export', ['dancer' => $this->maya->id]))
+            ->assertOk()
+            ->streamedContent();
+
+        $this->assertStringContainsString("' =1+1", $csv);
+        $this->assertStringNotContainsString("\t =1+1", $csv);
+    }
+
     public function test_public_visitors_cannot_read_or_download_donor_details(): void
     {
         $this->get(route('admin.donations.index'))->assertRedirect(route('admin.login'));

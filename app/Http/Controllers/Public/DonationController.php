@@ -22,7 +22,7 @@ class DonationController extends Controller
         $campaign = Campaign::current();
         abort_unless($dancer->campaign_id === $campaign->id && $dancer->status->value === 'approved', 404);
 
-        if (! $campaign->donations_open) {
+        if (! config('donations.enabled') || ! $campaign->donations_open) {
             throw ValidationException::withMessages(['amount' => __('Donations are not open right now.')]);
         }
 

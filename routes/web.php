@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\PayPalWebhookController;
 use App\Http\Controllers\Public\DancerController as PublicDancerController;
+use App\Http\Controllers\Public\DancerPhotoController;
 use App\Http\Controllers\Public\DonationController;
 use App\Http\Controllers\Public\LandingController;
 use App\Http\Controllers\Public\SignUpController;
@@ -24,6 +25,7 @@ Route::post('/paypal/webhook', PayPalWebhookController::class)->middleware('thro
 Route::prefix('miami-dance')->group(function () {
     Route::get('/', LandingController::class)->name('landing');
     Route::get('dancers/{address}', [PublicDancerController::class, 'show'])->where('address', '[0-9]{1,6}(-.*)?')->name('dancers.show');
+    Route::get('photos/{dancer}/{size}', DancerPhotoController::class)->whereNumber('dancer')->whereIn('size', ['small', 'large'])->name('dancers.photo');
     Route::post('dancers/{dancer}/donations', [DonationController::class, 'store'])->middleware('throttle:20,1')->name('donations.store');
     Route::post('dancers/{dancer}/donations/capture', [DonationController::class, 'capture'])->middleware('throttle:20,1')->name('donations.capture');
     Route::get('thank-you/{donation}', [DonationController::class, 'thankYou'])->name('donations.thank-you');
@@ -91,4 +93,5 @@ if (app()->environment('local')) {
     Route::view('/design', 'design')->name('design');
     // A second idea for the landing page, to compare with the first one.
     Route::get('/miami-dance/look-2', [LandingController::class, 'lookTwo'])->name('look-2');
+    Route::get('/miami-dance/look-3', [LandingController::class, 'lookThree'])->name('look-3');
 }

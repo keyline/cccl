@@ -1,4 +1,4 @@
-@props(['title', 'campaign', 'description' => null, 'shareImage' => null, 'back' => null, 'tabs' => true, 'footer' => true])
+@props(['title', 'campaign', 'description' => null, 'shareImage' => null, 'back' => null, 'tabs' => true, 'footer' => true, 'private' => false])
 @php
     $open = $campaign->registration_open;
     $links = [
@@ -7,7 +7,7 @@
         ['user-plus', __('Join'), route('sign-up'), request()->routeIs('sign-up*')],
     ];
 @endphp
-<x-layouts.base :title="$title" :description="$description" :share-image="$shareImage" @class(['public-site', 'pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0' => $tabs])>
+<x-layouts.base :title="$title" :description="$description" :share-image="$shareImage" :private="$private" @class(['public-site', 'pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-0' => $tabs])>
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:z-50 focus:bg-white focus:p-4">{{ __('Skip to page') }}</a>
 
     @isset($header)

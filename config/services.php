@@ -40,6 +40,7 @@ return [
         'secret' => env('PAYPAL_SECRET'),
         'base_url' => env('PAYPAL_BASE_URL', 'https://api-m.sandbox.paypal.com'),
         'webhook_id' => env('PAYPAL_WEBHOOK_ID'),
+        'merchant_id' => env('PAYPAL_MERCHANT_ID'),
         'demo_mode' => env('PAYPAL_DEMO_MODE', false),
     ],
 

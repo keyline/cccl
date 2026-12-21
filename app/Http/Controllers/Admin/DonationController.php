@@ -147,6 +147,8 @@ class DonationController extends Controller
 
     private function safe(?string $value): string
     {
-        return $value !== null && preg_match('/^[=+\-@]/', $value) ? "'{$value}" : (string) $value;
+        $value = preg_replace('/[\x00-\x1F\x7F]/', '', (string) $value);
+
+        return preg_match('/^\s*[=+\-@]/u', $value) ? "'{$value}" : $value;
     }
 }

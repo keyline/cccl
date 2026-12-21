@@ -63,6 +63,7 @@ class DataTest extends TestCase
             Donation::factory()->for($dancer)->create(['status' => $status, 'amount_cents' => 5000]);
         }
         Donation::where('status', DonationStatus::PartiallyRefunded)->update(['refunded_cents' => 2000]);
+        Donation::where('status', DonationStatus::Reversed)->update(['refunded_cents' => 5000]);
         Donation::factory()->completed()->create(['amount_cents' => 1000]);
 
         $this->assertSame(5000 + 3000, Donation::totalCents($dancer->donations()));

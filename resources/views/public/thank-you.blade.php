@@ -1,4 +1,4 @@
-<x-layouts.public :title="__('Thank you')" :campaign="$donation->campaign" :tabs="false">
+<x-layouts.public :title="__('Thank you')" :campaign="$donation->campaign" :tabs="false" :private="true">
     <div class="bg-page px-4 py-10 lg:py-16">
         <section class="mx-auto max-w-xl rounded-card bg-white p-6 text-center shadow-card lg:p-10">
             @if ($donation->status === \App\Enums\DonationStatus::Completed)
@@ -17,7 +17,6 @@
                 @if ($donation->campaign->voting_enabled && $donation->status === \App\Enums\DonationStatus::Completed)
                     <dt>{{ __('Votes added') }}</dt><dd class="text-right font-bold">{{ number_format((int) $donation->participant->votes()->where('donation_id', $donation->id)->value('quantity')) }}</dd>
                 @endif
-                <dt>{{ __('PayPal number') }}</dt><dd class="text-right font-bold break-all">{{ $donation->paypal_capture_id }}</dd>
             </dl>
 
             <p class="mt-6">{{ __('You are helping children with cancer get care.') }}</p>

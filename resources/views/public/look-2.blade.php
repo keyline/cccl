@@ -14,7 +14,7 @@
 <x-layouts.public :title="$campaign->title" :campaign="$campaign">
     <x-slot:header>
         @vite(['resources/css/look2.css', 'resources/js/look2/index.js'])
-        <script>
+        <script nonce="{{ Vite::cspNonce() }}">
             if (document.documentElement.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce), (max-height: 30rem)').matches) document.documentElement.classList.add('calm');
         </script>
         <header class="fixed inset-x-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-40 mx-auto max-w-[680px] rounded-card border border-white/25 bg-navy p-1.5 text-white shadow-[0_12px_32px_rgb(29_27_64/0.35)]">

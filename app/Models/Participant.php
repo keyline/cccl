@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Enums\ParticipantSource;
 use App\Enums\ParticipantStatus;
 use App\Enums\ParticipantType;
-use App\Support\DancerPhoto;
 use Database\Factories\ParticipantFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -94,7 +93,8 @@ class Participant extends Model
     /** "small" for cards and lists, "large" for the dancer's own page. */
     public function photoUrl(string $size = 'small'): ?string
     {
-        return $this->photo_path ? DancerPhoto::url($this->photo_path, $size) : null;
+        return $this->photo_path && in_array($size, ['small', 'large'], true)
+            ? route('dancers.photo', [$this->id, $size]) : null;
     }
 
     /**

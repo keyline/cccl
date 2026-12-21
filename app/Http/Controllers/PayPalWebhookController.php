@@ -98,7 +98,7 @@ class PayPalWebhookController extends Controller
             ? Donation::query()->where('paypal_capture_id', $captureId)->lockForUpdate()->first()
             : null;
         if (! $donation || ! in_array($donation->status, [
-            DonationStatus::Completed, DonationStatus::PartiallyRefunded,
+            DonationStatus::Completed, DonationStatus::PartiallyRefunded, DonationStatus::Reversed,
         ], true)) {
             throw new UnexpectedValueException('Refund has no confirmed capture.');
         }
@@ -116,9 +116,11 @@ class PayPalWebhookController extends Controller
         }
 
         $donation->refunded_cents += $amount;
-        $donation->status = $reversed ? DonationStatus::Reversed
-            : ($donation->refunded_cents === $donation->amount_cents
-                ? DonationStatus::Refunded : DonationStatus::PartiallyRefunded);
+        $donation->status = $donation->refunded_cents === $donation->amount_cents
+            ? ($reversed || $donation->status === DonationStatus::Reversed
+                ? DonationStatus::Reversed : DonationStatus::Refunded)
+            : ($reversed || $donation->status === DonationStatus::Reversed
+                ? DonationStatus::Reversed : DonationStatus::PartiallyRefunded);
         $donation->save();
         DB::table('paypal_refunds')->insert([
             'donation_id' => $donation->id,

@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/css/look2.css', 'resources/js/look2/index.js'],
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/css/look2.css', 'resources/js/look2/index.js', 'resources/css/look3.css', 'resources/js/look3.js'],
             refresh: true,
             fonts: [
                 bunny('Atkinson Hyperlegible', { weights: [400, 700] }),

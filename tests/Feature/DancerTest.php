@@ -24,7 +24,7 @@ class DancerTest extends TestCase
     {
         parent::setUp();
 
-        Storage::fake('public');
+        Storage::fake('dancer_photos');
         $this->seed(CampaignSeeder::class);
         $this->admin = User::factory()->create();
         $this->actingAs($this->admin);
@@ -36,6 +36,29 @@ class DancerTest extends TestCase
             'type' => 'individual', 'display_name' => 'Maya Haddad', 'email' => 'maya@example.com',
             'bio' => 'I love to dance.', 'is_minor' => '0', 'consent' => '1',
         ], ...$change];
+    }
+
+    public function test_photo_access_follows_approval_and_staff_status(): void
+    {
+        $dancer = Participant::factory()->create(['status' => Status::Waiting, 'photo_path' => 'dancers/synthetic']);
+        Storage::disk('dancer_photos')->put('dancers/synthetic-small.webp', 'synthetic image');
+        $url = route('dancers.photo', [$dancer->id, 'small']);
+
+        $this->get($url)->assertOk();
+        auth()->logout();
+        $this->get($url)->assertNotFound();
+
+        $dancer->status = Status::Approved;
+        $dancer->save();
+        $this->get($url)->assertOk();
+
+        $dancer->status = Status::Hidden;
+        $dancer->save();
+        $this->get($url)->assertNotFound();
+
+        $dancer->status = Status::Declined;
+        $dancer->save();
+        $this->get($url)->assertNotFound();
     }
 
     public function test_an_admin_adds_a_dancer_who_is_live_at_once(): void
@@ -53,7 +76,7 @@ class DancerTest extends TestCase
         $this->assertSame('added Maya Haddad (No. 1)', ActivityLog::sole()->sentence());
 
         foreach (['large' => 900, 'small' => 400] as $size => $pixels) {
-            $file = Storage::disk('public')->path("{$dancer->photo_path}-{$size}.webp");
+            $file = Storage::disk('dancer_photos')->path("{$dancer->photo_path}-{$size}.webp");
             $this->assertSame([$pixels, $pixels, IMAGETYPE_WEBP], array_slice(getimagesize($file), 0, 3));
         }
 
@@ -80,7 +103,7 @@ class DancerTest extends TestCase
     {
         $this->post('/admin/dancers', $this->form($change))->assertSessionHasErrors([$field => $words]);
         $this->assertSame(0, Participant::count());
-        $this->assertEmpty(Storage::disk('public')->allFiles());
+        $this->assertEmpty(Storage::disk('dancer_photos')->allFiles());
     }
 
     public static function badForms(): array
@@ -109,7 +132,7 @@ class DancerTest extends TestCase
 
         $this->post('/admin/dancers', $this->form(['photo' => UploadedFile::fake()->createWithContent('me.jpg', $jpeg)]))->assertSessionHasNoErrors();
 
-        $file = Storage::disk('public')->path(Participant::sole()->photo_path.'-large.webp');
+        $file = Storage::disk('dancer_photos')->path(Participant::sole()->photo_path.'-large.webp');
         $this->assertStringNotContainsString('SECRET', file_get_contents($file));
         $saved = imagecreatefromwebp($file);
         $top = imagecolorsforindex($saved, imagecolorat($saved, 400, 100));
@@ -130,7 +153,7 @@ class DancerTest extends TestCase
         $dancer->refresh();
         $this->assertSame('Maya H', $dancer->display_name);
         $this->assertNotSame($old, $dancer->photo_path);
-        $this->assertCount(2, Storage::disk('public')->allFiles());
+        $this->assertCount(2, Storage::disk('dancer_photos')->allFiles());
 
         // Without a new photo the old one stays. Number and status cannot be changed by the form.
         $this->put("/admin/dancers/{$dancer->id}", $this->form(['number' => 99, 'status' => 'hidden']))->assertSessionHasNoErrors();

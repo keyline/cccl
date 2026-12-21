@@ -30,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
             ! config('session.encrypt') ||
             config('services.paypal.demo_mode') ||
             ! config('services.paypal.webhook_id') ||
+            ! config('services.paypal.merchant_id') ||
             config('services.paypal.base_url') !== 'https://api-m.paypal.com'
         )) {
             throw new \RuntimeException('Production security configuration is incomplete.');

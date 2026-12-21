@@ -13,6 +13,7 @@ use App\Notifications\DancerDeclined;
 use App\Notifications\DancerIsLive;
 use App\Notifications\DancerSignedUp;
 use App\Notifications\DancerToCheck;
+use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
@@ -80,6 +81,33 @@ class PublicSiteTest extends TestCase
 
         $this->campaign->update(['registration_open' => false]);
         $this->assertStringNotContainsString('Register now', $page());
+    }
+
+    public function test_the_third_look_uses_the_same_event_and_dancer_data(): void
+    {
+        config(['donations.enabled' => false]);
+        $dancer = $this->dancer(ParticipantStatus::Approved, ['display_name' => 'Maya']);
+        $page = fn () => app(LandingController::class)->lookThree()->render();
+
+        foreach (['Register now', 'Sunday, January 31, 2027', e($this->campaign->venue_address), 'These details are not final yet', $dancer->publicUrl(), 'Good to know', 'aria-controls="l3-menu"', 'Donating opens soon'] as $words) {
+            $this->assertStringContainsString($words, $page());
+        }
+
+        $this->campaign->update(['registration_open' => false]);
+        $this->assertStringNotContainsString('Register now', $page());
+    }
+
+    public function test_the_third_look_places_the_photo_in_for_and_shows_the_live_countdown(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-12-19 12:00:00', 'America/New_York'));
+
+        $page = app(LandingController::class)->lookThree()->render();
+
+        $this->assertStringContainsString('data-l3-photo-origin', $page);
+        $this->assertStringContainsString('<strong>43</strong>', $page);
+        $this->assertStringContainsString('days to go', $page);
+
+        $this->travelBack();
     }
 
     public function test_one_dancer_can_register_and_waits_for_a_check(): void
@@ -159,7 +187,7 @@ class PublicSiteTest extends TestCase
     public function test_the_public_page_keeps_private_details_private(): void
     {
         $dancer = $this->dancer(ParticipantStatus::Approved, [
-            'type' => ParticipantType::Team, 'captain_name' => 'Secret Captain', 'guardian_name' => 'Secret Parent', 'is_minor' => true, 'email' => 'secret@example.com',
+            'type' => ParticipantType::Team, 'display_name' => 'Public Team', 'captain_name' => 'Secret Captain', 'guardian_name' => 'Secret Parent', 'is_minor' => true, 'email' => 'secret@example.com',
         ]);
 
         foreach ([$dancer->publicUrl(), route('landing')] as $page) {

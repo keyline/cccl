@@ -22,10 +22,16 @@ class ConfirmDonation
 
             $unit = $paypalOrder['purchase_units'][0] ?? [];
             $capture = $unit['payments']['captures'][0] ?? [];
+            $expectedMerchant = config('services.paypal.merchant_id');
+            $actualMerchant = $unit['payee']['merchant_id'] ?? null;
+            $demo = app()->environment('local') && config('services.paypal.demo_mode')
+                && str_starts_with((string) $donation->paypal_order_id, 'DEMO-');
 
             $matches = ($paypalOrder['id'] ?? null) === $donation->paypal_order_id
                 && ($unit['custom_id'] ?? null) === $donation->reference
                 && ($capture['amount']['currency_code'] ?? null) === $donation->currency
+                && ($demo || (is_string($expectedMerchant) && $expectedMerchant !== ''
+                    && $actualMerchant === $expectedMerchant))
                 && ($capture['amount']['value'] ?? null) === number_format($donation->amount_cents / 100, 2, '.', '');
 
             if (! $matches || empty($capture['id'])) {
