@@ -12,14 +12,14 @@
         <p class="mb-2 text-base text-text-soft">{{ $help }}</p>
     @endif
 
-    <img x-cloak x-show="preview" x-bind:src="preview" alt="{{ __('The photo you chose') }}" class="mb-3 aspect-square w-48 rounded-card object-cover">
+    <img x-cloak x-show="preview" x-bind:src="preview" alt="{{ __('The photo you chose') }}" style="display: none" class="mb-3 aspect-square w-48 rounded-card object-cover">
 
     <label class="tap relative inline-flex min-h-13 w-full cursor-pointer items-center justify-center gap-2 rounded-control border-2 border-navy bg-white px-6 py-2 font-bold has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-navy sm:w-auto">
         <x-icon name="camera" />
         <span x-text="busy ? @js(__('Getting your photo ready…')) : (preview ? @js(__('Change photo')) : @js(__('Choose a photo')))">{{ __('Choose a photo') }}</span>
         <input x-ref="input" type="file" name="{{ $name }}" accept="image/jpeg,image/png,image/webp" aria-labelledby="{{ $name }}-label" x-on:change="pick($event.target)" @required(! $optional && ! $current) class="absolute inset-0 cursor-pointer opacity-0">
     </label>
-    <x-button x-cloak x-show="picked && ! busy" type="button" kind="second" class="mt-3 sm:mt-0 sm:ml-3" x-on:click="adjust()">{{ __('Move or zoom') }}</x-button>
+    <x-button x-cloak x-show="picked && ! busy" type="button" kind="second" class="mt-3 sm:mt-0 sm:ml-3" style="display: none" x-on:click="adjust()">{{ __('Move or zoom') }}</x-button>
 
     <dialog x-ref="crop" aria-labelledby="{{ $name }}-crop-title" x-on:keydown.enter="$event.target.type === 'range' && $event.preventDefault()" class="m-auto max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-md overflow-y-auto rounded-sheet bg-white p-4 text-navy sm:p-6">
         <h2 id="{{ $name }}-crop-title">{{ __('Move your photo') }}</h2>
