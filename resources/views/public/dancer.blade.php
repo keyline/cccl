@@ -42,16 +42,19 @@
                             @foreach ($campaign->preset_amounts_cents as $cents)
                                 @php($dollars = intdiv($cents, 100))
                                 <button type="button" @click="choose({{ $dollars }})" :aria-pressed="amount === {{ $dollars }}" :class="amount === {{ $dollars }} ? 'border-teal-dark bg-teal-pale' : 'border-field bg-white'" class="tap min-h-18 rounded-control border-2 px-3 py-2 text-left">
-                                    <span class="block text-[1.25rem] font-bold">${{ number_format($dollars) }}</span>
-                                    @if ($campaign->voting_enabled)<span class="block text-base">{{ trans_choice('{1} 1 vote|[0,*] :count votes', $dollars * $campaign->votes_per_dollar, ['count' => number_format($dollars * $campaign->votes_per_dollar)]) }}</span>@endif
+                                    @if ($campaign->voting_enabled)
+                                        <span class="block text-[1.25rem] font-bold">{{ trans_choice('{1} 1 vote|[0,*] :count votes', $dollars * $campaign->votes_per_dollar, ['count' => number_format($dollars * $campaign->votes_per_dollar)]) }}</span>
+                                        <span class="block text-base">${{ number_format($dollars) }}</span>
+                                    @else
+                                        <span class="block text-[1.25rem] font-bold">${{ number_format($dollars) }}</span>
+                                    @endif
                                 </button>
                             @endforeach
                         </div>
 
                         <label for="other-amount" class="mt-4 block font-bold">{{ __('Other amount') }}</label>
                         <div class="mt-1 flex min-h-13 items-center rounded-control border-2 border-field bg-white px-4 focus-within:border-navy">
-                            <span aria-hidden="true" class="font-bold">$</span>
-                            <input id="other-amount" x-model="customAmount" @input="useCustom" type="number" inputmode="numeric" step="1" min="{{ intdiv($campaign->min_amount_cents, 100) }}" max="{{ intdiv($campaign->max_amount_cents, 100) }}" class="min-h-12 w-full px-2 text-[1.125rem] outline-none" placeholder="{{ intdiv($campaign->min_amount_cents, 100) }}">
+                            <input id="other-amount" x-model="customAmount" @input="useCustom" type="number" inputmode="numeric" step="1" min="{{ intdiv($campaign->min_amount_cents, 100) }}" max="{{ intdiv($campaign->max_amount_cents, 100) }}" class="min-h-12 w-full text-[1.125rem] outline-none" placeholder="{{ intdiv($campaign->min_amount_cents, 100) }}">
                         </div>
 
                         <div x-show="selectedAmount()" x-cloak class="mt-4 rounded-control bg-teal-pale p-4">
