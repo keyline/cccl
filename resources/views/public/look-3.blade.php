@@ -70,7 +70,7 @@
 
         <div id="l3-photo" class="l3-photo-scene">
             <div class="l3-photo-banner">
-                <img src="{{ asset('images/festival-dance-wide.webp') }}" srcset="{{ asset('images/festival-dance-small.webp') }} 480w, {{ asset('images/festival-dance.webp') }} 720w, {{ asset('images/festival-dance-wide.webp') }} 1600w" sizes="100vw" width="1600" height="900" fetchpriority="high" alt="{{ __('People hold hands and dance at the Miami Lebanese Festival') }}">
+                <img src="{{ asset('images/festival-dance-wide.webp') }}" srcset="{{ asset('images/festival-dance-small.webp') }} 480w, {{ asset('images/festival-dance.webp') }} 720w, {{ asset('images/festival-dance-wide.webp') }} 1536w" sizes="100vw" width="1536" height="864" fetchpriority="high" alt="{{ __('Children in traditional dress dance hand in hand at a festival') }}">
             </div>
             <div class="l3-photo-overlay">
                 <div class="l3-photo-caption l3-wrap"><p>{{ $campaign->tagline ?: __('Dance together. Give together.') }}</p><span>{{ $date }}</span></div>

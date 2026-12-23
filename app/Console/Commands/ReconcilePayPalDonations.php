@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Actions\ConfirmDonation;
+use App\Actions\FailDonation;
 use App\Enums\DonationStatus;
 use App\Models\Donation;
 use App\Services\PayPal;
@@ -14,7 +15,7 @@ class ReconcilePayPalDonations extends Command
     protected $signature = 'paypal:reconcile';
     protected $description = 'Check unfinished PayPal donations against PayPal orders';
 
-    public function handle(PayPal $paypal, ConfirmDonation $confirm): int
+    public function handle(PayPal $paypal, ConfirmDonation $confirm, FailDonation $fail): int
     {
         if (app()->environment('local') && config('services.paypal.demo_mode')) return self::SUCCESS;
 
@@ -29,8 +30,11 @@ class ReconcilePayPalDonations extends Command
         foreach ($donations as $donation) {
             try {
                 $order = $paypal->getOrder($donation->paypal_order_id);
-                if (data_get($order, 'purchase_units.0.payments.captures.0.status') === 'COMPLETED') {
+                $status = data_get($order, 'purchase_units.0.payments.captures.0.status');
+                if ($status === 'COMPLETED') {
                     $confirm->handle($donation, $order);
+                } elseif (in_array($status, ['DECLINED', 'FAILED'], true)) {
+                    $fail->handle($donation, $order);
                 }
             } catch (Throwable $error) {
                 report($error);

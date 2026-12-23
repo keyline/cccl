@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('paypal:reconcile')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('votes:repair')->everyFiveMinutes()->withoutOverlapping();

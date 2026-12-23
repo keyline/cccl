@@ -12,6 +12,7 @@ use App\Notifications\DancerIsLive;
 use App\Notifications\DancerSignedUp;
 use App\Notifications\DancerToCheck;
 use App\Support\DancerPhoto;
+use App\Support\FundraiserAlerts;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -42,6 +43,7 @@ class RegisterDancer
 
                 $dancer->save();
                 ActivityLog::record('dancer.added', $addedBy, $dancer, ['name' => $dancer->display_name, 'number' => $dancer->number]);
+                FundraiserAlerts::dancerRegistered($dancer);
 
                 // Emails wait in the queue until everything is saved.
                 $dancer->notify(($addedBy ? new DancerIsLive : new DancerSignedUp)->afterCommit());

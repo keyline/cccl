@@ -6,6 +6,40 @@ deployment, operations, and retirement. Code controls below are implemented;
 hosting and organizational controls require owner verification. This document
 is not a production approval.
 
+## Live PayPal status (December 23, 2026)
+
+The application webhook route matches the registered URL path,
+`/api/paypal/webhook`. The local site remains in demo mode; no live payment
+configuration or production deployment was performed. Before live donations
+open, the PayPal account owner must rotate the live secret disclosed in chat,
+place the replacement and the matching client, merchant, and webhook IDs in
+the production secret environment, and verify that the webhook belongs to the
+same live app and subscribes to capture, refund, and reversal events. Complete
+the sandbox end-to-end checks and the production release gates below. The
+owner must record a release decision after those checks.
+
+## Fundraiser notification email
+
+`FUNDRAISER_NOTIFICATION_EMAIL` is the operations recipient for new admin
+invitations and account setup, dancer or team registration and approval, and
+donation success or verified failure. The alerts include status, amount,
+dancer or team name, and donation reference, but no donor contact details,
+guardian information, or password links. Alerts are queued after database
+commit. A working mail provider and queue worker are required for delivery.
+An abandoned checkout or an uncertain PayPal/network response is not reported
+as a failed payment; only an explicitly declined or failed capture is.
+
+## Payment and vote reconciliation
+
+The capture callback, verified webhook, and five-minute PayPal reconciliation
+command all check the capture status before counting money. A confirmed
+donation starts a separate vote award. If the vote calculation fails, the
+payment stays completed and the vote record remains at zero with its original
+rule; `votes:repair` retries these records every five minutes. The success
+page says votes are being added until that repair finishes. A delayed capture
+event cannot restore a refunded donation to completed status. The host must
+run Laravel's scheduler for both reconciliation commands.
+
 ## Assets and data
 
 | Asset | Classification | Access and handling |

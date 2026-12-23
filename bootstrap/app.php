@@ -14,7 +14,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->validateCsrfTokens(except: ['paypal/webhook']);
+        $middleware->validateCsrfTokens(except: ['api/paypal/webhook']);
         $middleware->appendToGroup('web', SecurityHeaders::class);
         // Every admin page uses this group. "auth.session" logs a person out
         // everywhere else when their password changes.

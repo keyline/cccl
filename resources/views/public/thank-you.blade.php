@@ -5,17 +5,26 @@
                 <div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-good-pale text-good"><x-icon name="check" class="h-9 w-9" /></div>
                 <h1 class="mt-4">{{ __('Thank you!') }}</h1>
                 <p class="mt-2 text-[1.25rem] font-bold">{{ __('Your donation worked.') }}</p>
-            @else
+            @elseif ($donation->status === \App\Enums\DonationStatus::Pending)
                 <div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-wait-pale text-wait"><x-icon name="clock" class="h-9 w-9" /></div>
                 <h1 class="mt-4">{{ __('We are waiting for PayPal') }}</h1>
                 <p class="mt-2">{{ __('You do not need to pay again. The donation will show when PayPal confirms it.') }}</p>
+            @else
+                <div class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-bad-pale text-bad"><x-icon name="clock" class="h-9 w-9" /></div>
+                <h1 class="mt-4">{{ match ($donation->status) {
+                    \App\Enums\DonationStatus::Failed => __('Payment not completed'),
+                    \App\Enums\DonationStatus::PartiallyRefunded => __('Part of your donation was returned'),
+                    default => __('Donation returned'),
+                } }}</h1>
+                <p class="mt-2">{{ $donation->status === \App\Enums\DonationStatus::Failed ? __('PayPal did not complete this payment. Please try again.') : __('The amount kept is shown in the fundraiser total.') }}</p>
             @endif
 
             <dl class="mt-6 grid grid-cols-2 gap-x-4 gap-y-3 border-y border-line py-5 text-left">
-                <dt>{{ __('You gave') }}</dt><dd class="text-right font-bold">${{ number_format($donation->amount_cents / 100, 2) }}</dd>
+                <dt>{{ $donation->status === \App\Enums\DonationStatus::Completed ? __('You gave') : __('Donation amount') }}</dt><dd class="text-right font-bold">${{ number_format($donation->amount_cents / 100, 2) }}</dd>
                 <dt>{{ __('Dancer') }}</dt><dd class="text-right font-bold">{{ $donation->participant->display_name }}</dd>
                 @if ($donation->campaign->voting_enabled && $donation->status === \App\Enums\DonationStatus::Completed)
-                    <dt>{{ __('Votes added') }}</dt><dd class="text-right font-bold">{{ number_format((int) $donation->participant->votes()->where('donation_id', $donation->id)->value('quantity')) }}</dd>
+                    @php($addedVotes = $donation->participant->votes()->where('donation_id', $donation->id)->value('quantity'))
+                    <dt>{{ ! $addedVotes ? __('Votes') : __('Votes added') }}</dt><dd class="text-right font-bold">{{ ! $addedVotes ? __('Being added') : number_format((int) $addedVotes) }}</dd>
                 @endif
             </dl>
 

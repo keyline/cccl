@@ -8,6 +8,7 @@ use App\Models\Participant;
 use App\Models\User;
 use App\Notifications\DancerDeclined;
 use App\Notifications\DancerIsLive;
+use App\Support\FundraiserAlerts;
 use Illuminate\Support\Facades\DB;
 
 /** Approve, decline, hide or show again. The only place a dancer's status changes. */
@@ -46,6 +47,7 @@ class ReviewDancer
             // A dancer who was hidden for a while already has the link.
             if ($action === 'approved') {
                 $dancer->notify((new DancerIsLive)->afterCommit());
+                FundraiserAlerts::dancerApproved($dancer);
             } elseif ($action === 'declined') {
                 $dancer->notify((new DancerDeclined)->afterCommit());
             }

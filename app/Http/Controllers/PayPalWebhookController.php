@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Actions\ConfirmDonation;
+use App\Actions\FailDonation;
 use App\Enums\DonationStatus;
 use App\Models\Donation;
 use App\Models\PaypalEvent;
@@ -17,7 +18,7 @@ use UnexpectedValueException;
 
 class PayPalWebhookController extends Controller
 {
-    public function __invoke(Request $request, PayPal $paypal, ConfirmDonation $confirm): JsonResponse
+    public function __invoke(Request $request, PayPal $paypal, ConfirmDonation $confirm, FailDonation $fail): JsonResponse
     {
         if (strlen($request->getContent()) > 65536) {
             return response()->json(['message' => 'Payload too large.'], 413);
@@ -38,7 +39,7 @@ class PayPalWebhookController extends Controller
             $type = $event['event_type'];
             $resource = $event['resource'];
             $order = null;
-            if ($type === 'PAYMENT.CAPTURE.COMPLETED') {
+            if (in_array($type, ['PAYMENT.CAPTURE.COMPLETED', 'PAYMENT.CAPTURE.DENIED', 'PAYMENT.CAPTURE.DECLINED'], true)) {
                 $orderId = data_get($resource, 'supplementary_data.related_ids.order_id');
                 if (! is_string($orderId)) {
                     throw new UnexpectedValueException('Webhook has no order ID.');
@@ -46,7 +47,7 @@ class PayPalWebhookController extends Controller
                 $order = $paypal->getOrder($orderId);
             }
 
-            DB::transaction(function () use ($event, $type, $resource, $order, $confirm) {
+            DB::transaction(function () use ($event, $type, $resource, $order, $confirm, $fail) {
                 $record = PaypalEvent::query()->where('event_id', $event['id'])->lockForUpdate()->first();
                 if ($record?->processed_at) return;
                 if (! $record) {
@@ -58,12 +59,16 @@ class PayPalWebhookController extends Controller
                     $record->save();
                 }
 
-                if ($type === 'PAYMENT.CAPTURE.COMPLETED') {
+                if (in_array($type, ['PAYMENT.CAPTURE.COMPLETED', 'PAYMENT.CAPTURE.DENIED', 'PAYMENT.CAPTURE.DECLINED'], true)) {
                     $donation = Donation::query()->where('paypal_order_id', $order['id'] ?? null)->firstOrFail();
                     if (data_get($order, 'purchase_units.0.payments.captures.0.id') !== ($resource['id'] ?? null)) {
                         throw new UnexpectedValueException('Webhook capture does not match order.');
                     }
-                    $confirm->handle($donation, $order);
+                    if ($type === 'PAYMENT.CAPTURE.COMPLETED') {
+                        $confirm->handle($donation, $order);
+                    } else {
+                        $fail->handle($donation, $order);
+                    }
                 } elseif (in_array($type, ['PAYMENT.CAPTURE.REFUNDED', 'PAYMENT.CAPTURE.REVERSED'], true)) {
                     $this->refund($resource, $type === 'PAYMENT.CAPTURE.REVERSED');
                 }

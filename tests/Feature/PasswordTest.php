@@ -7,6 +7,7 @@ use App\Enums\UserRole;
 use App\Models\User;
 use App\Notifications\ResetPasswordLink;
 use App\Notifications\SetPasswordLink;
+use App\Notifications\FundraiserAlert;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -45,6 +46,7 @@ class PasswordTest extends TestCase
         $this->get('/admin')->assertRedirect('/admin/login');
         $this->assertTrue(Hash::check(self::NEW, $user->fresh()->password));
         $this->assertFalse($user->fresh()->isSuperAdmin());
+        Notification::assertSentOnDemand(FundraiserAlert::class, fn ($alert) => $alert->subject === 'Fundraiser admin registration completed');
     }
 
     public function test_an_invite_link_works_once_and_for_seven_days(): void

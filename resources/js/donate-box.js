@@ -38,6 +38,10 @@ export default ({ createUrl, captureUrl, presets, min, max, votesPerDollar, voti
                 this.error = '';
                 try {
                     const response = await this.post(captureUrl, { order_id: orderID });
+                    if (response.status === 'failed' || !response.url) {
+                        this.error = response.message || 'PayPal did not complete the payment. Please try again.';
+                        return;
+                    }
                     window.location.assign(response.url);
                 } catch (error) {
                     this.error = error.message;
@@ -47,7 +51,7 @@ export default ({ createUrl, captureUrl, presets, min, max, votesPerDollar, voti
             },
             onCancel: () => { this.busy = false; },
             onError: () => {
-                if (!this.error) this.error = 'Payment is not working right now. You were not charged. Please try again.';
+                if (!this.error) this.error = 'We could not confirm the payment. Please check PayPal or contact us before trying again.';
                 this.busy = false;
             },
         }).render(this.$refs.buttons);

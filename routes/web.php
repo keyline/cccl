@@ -20,7 +20,7 @@ use App\Http\Controllers\Public\SignUpController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/miami-dance');
-Route::post('/paypal/webhook', PayPalWebhookController::class)->middleware('throttle:120,1')->name('paypal.webhook');
+Route::post('/api/paypal/webhook', PayPalWebhookController::class)->middleware('throttle:120,1')->name('paypal.webhook');
 
 Route::prefix('miami-dance')->group(function () {
     Route::get('/', LandingController::class)->name('landing');

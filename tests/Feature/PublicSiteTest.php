@@ -13,6 +13,7 @@ use App\Notifications\DancerDeclined;
 use App\Notifications\DancerIsLive;
 use App\Notifications\DancerSignedUp;
 use App\Notifications\DancerToCheck;
+use App\Notifications\FundraiserAlert;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -127,6 +128,9 @@ class PublicSiteTest extends TestCase
 
         Notification::assertSentTo($dancer, DancerSignedUp::class);
         Notification::assertSentTo($staff, DancerToCheck::class);
+        Notification::assertSentOnDemand(FundraiserAlert::class, fn ($alert) =>
+            $alert->subject === 'New dancer or team registered'
+            && ! str_contains(implode(' ', $alert->lines), 'maya@example.com'));
     }
 
     public function test_a_team_needs_a_captain(): void
@@ -214,5 +218,6 @@ class PublicSiteTest extends TestCase
 
         Notification::assertSentTo($yes, DancerIsLive::class, fn ($mail) => str_contains($mail->toMail($yes)->render(), $yes->publicUrl()));
         Notification::assertSentTo($no, DancerDeclined::class, fn ($mail) => ! str_contains($mail->toMail($no)->render(), 'A private reason'));
+        Notification::assertSentOnDemand(FundraiserAlert::class, fn ($alert) => $alert->subject === 'Dancer or team approved');
     }
 }

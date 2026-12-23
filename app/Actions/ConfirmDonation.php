@@ -5,6 +5,7 @@ namespace App\Actions;
 use App\Enums\DonationStatus;
 use App\Events\DonationConfirmed;
 use App\Models\Donation;
+use App\Support\FundraiserAlerts;
 use Illuminate\Support\Facades\DB;
 use UnexpectedValueException;
 
@@ -16,7 +17,12 @@ class ConfirmDonation
         return DB::transaction(function () use ($donation, $paypalOrder) {
             $donation = Donation::query()->lockForUpdate()->findOrFail($donation->id);
 
-            if ($donation->status === DonationStatus::Completed) {
+            if (in_array($donation->status, [
+                DonationStatus::Completed,
+                DonationStatus::PartiallyRefunded,
+                DonationStatus::Refunded,
+                DonationStatus::Reversed,
+            ], true)) {
                 return $donation;
             }
 
@@ -57,6 +63,7 @@ class ConfirmDonation
 
             if ($status === 'COMPLETED') {
                 DonationConfirmed::dispatch($donation);
+                FundraiserAlerts::donation($donation->load('participant'), 'success');
             }
 
             return $donation;

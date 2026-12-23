@@ -67,7 +67,7 @@
             <div data-look="photo" class="look-photo">
                 <picture>
                     <source media="(max-aspect-ratio: 1/1)" srcset="{{ asset('images/festival-dance-tall.webp') }}">
-                    <img src="{{ asset('images/festival-dance-wide.webp') }}" width="1455" height="818" alt="{{ __('People hold hands and dance at the Miami Lebanese Festival') }}">
+                    <img src="{{ asset('images/festival-dance-wide.webp') }}" width="1536" height="864" alt="{{ __('Children in traditional dress dance hand in hand at a festival') }}">
                 </picture>
                 <div class="absolute inset-0 bg-linear-to-b from-navy via-navy/60 via-30% to-transparent to-60% lg:bg-linear-to-l lg:via-navy/75 lg:via-45% lg:to-75%"></div>
                 <div data-look="photo-words" class="absolute inset-x-0 top-0 px-5 pt-28 text-white lg:top-auto lg:bottom-0 lg:left-1/2 lg:pr-[4vw] lg:pb-24">

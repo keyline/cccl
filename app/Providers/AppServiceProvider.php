@@ -29,6 +29,8 @@ class AppServiceProvider extends ServiceProvider
             ! config('session.secure') ||
             ! config('session.encrypt') ||
             config('services.paypal.demo_mode') ||
+            ! config('services.paypal.client_id') ||
+            ! config('services.paypal.secret') ||
             ! config('services.paypal.webhook_id') ||
             ! config('services.paypal.merchant_id') ||
             config('services.paypal.base_url') !== 'https://api-m.paypal.com'

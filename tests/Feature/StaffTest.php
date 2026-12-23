@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\ActivityLog;
 use App\Models\User;
 use App\Notifications\SetPasswordLink;
+use App\Notifications\FundraiserAlert;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
@@ -33,6 +34,9 @@ class StaffTest extends TestCase
         $this->assertFalse($rana->isSuperAdmin());
         $this->assertTrue($rana->is_active);
         Notification::assertSentTo($rana, SetPasswordLink::class);
+        Notification::assertSentOnDemand(FundraiserAlert::class, fn ($alert, $channels, $recipient) =>
+            $recipient->routes['mail'] === 'dancefundraise@gmail.com'
+            && $alert->subject === 'New fundraiser admin invited');
         $this->get('/admin/admins')->assertSee('No password yet')->assertSee('Send a new link');
 
         $this->post('/admin/admins', ['name' => 'Rana', 'email' => 'RANA@example.com'])

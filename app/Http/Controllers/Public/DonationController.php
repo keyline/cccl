@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Actions\ConfirmDonation;
+use App\Actions\FailDonation;
 use App\Enums\DonationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Campaign;
@@ -61,7 +62,7 @@ class DonationController extends Controller
         }
     }
 
-    public function capture(Request $request, Participant $dancer, PayPal $paypal, ConfirmDonation $confirm): JsonResponse
+    public function capture(Request $request, Participant $dancer, PayPal $paypal, ConfirmDonation $confirm, FailDonation $fail): JsonResponse
     {
         $data = $request->validate(['order_id' => ['required', 'string', 'max:100']]);
         $donation = Donation::query()
@@ -73,13 +74,20 @@ class DonationController extends Controller
             if (in_array($donation->status, [DonationStatus::Created, DonationStatus::Pending], true)) {
                 $order = $this->demoMode()
                     ? $this->demoCapture($donation)
-                    : $paypal->captureOrder($donation);
-                $donation = $confirm->handle($donation, $order);
+                    : ($donation->status === DonationStatus::Pending
+                        ? $paypal->getOrder($donation->paypal_order_id)
+                        : $paypal->captureOrder($donation));
+                $captureStatus = data_get($order, 'purchase_units.0.payments.captures.0.status');
+                $donation = in_array($captureStatus, ['DECLINED', 'FAILED'], true)
+                    ? $fail->handle($donation, $order)
+                    : $confirm->handle($donation, $order);
             }
 
             return response()->json([
                 'status' => $donation->status->value,
                 'url' => route('donations.thank-you', $donation),
+                'message' => $donation->status === DonationStatus::Failed
+                    ? __('PayPal did not complete the payment. You were not charged. Please try again.') : null,
             ]);
         } catch (Throwable $error) {
             report($error);
@@ -91,7 +99,7 @@ class DonationController extends Controller
     public function thankYou(Donation $donation): View
     {
         $donation->load(['campaign', 'participant']);
-        abort_unless(in_array($donation->status, [DonationStatus::Completed, DonationStatus::Pending], true), 404);
+        abort_unless($donation->status !== DonationStatus::Created && $donation->status !== DonationStatus::Expired, 404);
 
         return view('public.thank-you', compact('donation'));
     }

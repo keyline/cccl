@@ -32,7 +32,7 @@
 
             <div class="relative mx-auto w-full max-w-[340px] lg:max-w-[420px]">
                 <x-dancing-squares set="photo" class="lg:hidden" />
-                <img src="{{ asset('images/festival-dance.webp') }}" srcset="{{ asset('images/festival-dance-small.webp') }} 480w, {{ asset('images/festival-dance.webp') }} 720w" sizes="(min-width: 1024px) 420px, 340px" width="720" height="900" fetchpriority="high" alt="{{ __('People hold hands and dance at the Miami Lebanese Festival') }}" class="arch relative w-full border-4 border-white object-cover">
+                <img src="{{ asset('images/festival-dance.webp') }}" srcset="{{ asset('images/festival-dance-small.webp') }} 480w, {{ asset('images/festival-dance.webp') }} 720w" sizes="(min-width: 1024px) 420px, 340px" width="720" height="900" fetchpriority="high" alt="{{ __('Children in traditional dress dance hand in hand at a festival') }}" class="arch relative w-full border-4 border-white object-cover">
                 @if ($days >= 0)
                     <p class="absolute -bottom-6 left-1/2 w-max -translate-x-1/2 rounded-card bg-yellow px-6 py-3 text-center leading-tight text-navy shadow-card">
                         @if ($days === 0)

@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\ActivityLog;
 use App\Models\User;
 use App\Notifications\SetPasswordLink;
+use App\Support\FundraiserAlerts;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
@@ -23,6 +24,7 @@ class InviteStaff
             $user->save();
 
             ActivityLog::record('staff.invited', $invitedBy, $user, ['name' => $name, 'role' => $role->value]);
+            FundraiserAlerts::adminCreated($user);
 
             return [$user, $this->sendLink($user)];
         });

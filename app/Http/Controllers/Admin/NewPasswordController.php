@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\User;
+use App\Support\FundraiserAlerts;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
@@ -30,6 +31,7 @@ class NewPasswordController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $isInvite = $this->broker($request) === 'invites';
         $data = $request->validate([
             'token' => ['required', 'string'],
             'email' => ['required', 'string', 'email'],
@@ -67,6 +69,9 @@ class NewPasswordController extends Controller
         Password::broker('users')->deleteToken($changed);
 
         ActivityLog::record('staff.password_set', $changed, $changed);
+        if ($isInvite) {
+            FundraiserAlerts::adminActivated($changed);
+        }
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
