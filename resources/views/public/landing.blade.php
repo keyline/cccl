@@ -10,7 +10,7 @@
     {{-- First screen --}}
     <section class="relative overflow-hidden bg-navy text-white">
         <x-dancing-squares class="hidden lg:block" />
-        <div class="relative mx-auto grid max-w-[1280px] items-center gap-10 px-4 pt-8 pb-16 lg:grid-cols-[1fr_1.15fr] lg:px-8 lg:py-20">
+        <div class="relative mx-auto grid max-w-[1200px] items-center gap-10 px-4 pt-8 pb-16 lg:grid-cols-2 lg:px-8 lg:py-20">
             <div class="text-center lg:text-left">
                 <p class="text-[1.25rem] font-bold text-yellow">{{ __('48th Miami Lebanese Festival') }}</p>
                 <h1 class="mt-3 font-title text-[2.625rem]! leading-[1.1]! lg:text-[4.25rem]!">{{ $campaign->title }}</h1>
@@ -30,9 +30,9 @@
                 </div>
             </div>
 
-            <div class="relative mx-auto w-full max-w-[340px] lg:max-w-[640px]">
+            <div class="relative mx-auto w-full max-w-[340px] lg:max-w-[500px]">
                 <x-dancing-squares set="photo" class="lg:hidden" />
-                <img src="{{ asset('images/festival-dance-wide.webp') }}" width="1536" height="864" fetchpriority="high" alt="{{ __('Children in traditional dress dance hand in hand at a festival') }}" class="arch relative aspect-[8/5] w-full border-4 border-white object-cover">
+                <img src="{{ asset('images/festival-dance-wide.webp') }}" width="1536" height="864" fetchpriority="high" alt="{{ __('Two children in traditional dress dance hand in hand at a festival') }}" class="arch relative aspect-square w-full border-4 border-white object-cover object-[40%_center]">
                 @if ($days >= 0)
                     <p class="absolute -bottom-6 left-1/2 w-max -translate-x-1/2 rounded-card bg-yellow px-6 py-3 text-center leading-tight text-navy shadow-card">
                         @if ($days === 0)
