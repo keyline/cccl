@@ -30,12 +30,13 @@
                             demo: @js($paypalDemo),
                         })"
                     >
-                        <h2>{{ __('Choose an amount') }}</h2>
+                        <h2>{{ $campaign->voting_enabled ? __('Make Your Support Count') : __('Choose an amount') }}</h2>
                         @if ($paypalDemo)
                             <p class="mt-2 rounded-control bg-wait-pale p-3 font-bold text-wait">{{ __('Demo payment — no money will be charged.') }}</p>
                         @endif
                         @if ($campaign->voting_enabled)
-                            <p class="text-text-soft">{{ trans_choice('{1} Every $1 is 1 vote|[2,*] Every $1 is :count votes', $campaign->votes_per_dollar, ['count' => $campaign->votes_per_dollar]) }}</p>
+                            <p class="text-text-soft">{{ trans_choice('{1} Every $1 Contributes 1 Vote.|[2,*] Every $1 Contributes :count Votes.', $campaign->votes_per_dollar, ['count' => $campaign->votes_per_dollar]) }}</p>
+                            <p class="mt-2 text-text-soft">{{ __('Choose an amount to cast your votes and make a difference.') }}</p>
                         @endif
 
                         <div class="mt-4 grid grid-cols-2 gap-3">
@@ -58,8 +59,8 @@
                         </div>
 
                         <div x-show="selectedAmount()" x-cloak class="mt-4 rounded-control bg-teal-pale p-4">
-                            <p>{{ __('You are giving') }} <strong x-text="'$' + Number(selectedAmount()).toLocaleString()"></strong> {{ __('to :name (No. :number).', ['name' => $name, 'number' => $dancer->number]) }}</p>
-                            @if ($campaign->voting_enabled)<p>{{ __(':name gets', ['name' => $name]) }} <strong x-text="Number(votes()).toLocaleString()"></strong> {{ __('votes.') }}</p>@endif
+                            <p>{{ __("You're making a difference for") }} <strong>{{ __(':name (No. :number)', ['name' => $name, 'number' => $dancer->number]) }}</strong> {{ __('with your') }} <strong x-text="'$' + Number(selectedAmount()).toLocaleString() + ' support'"></strong>.</p>
+                            @if ($campaign->voting_enabled)<p class="mt-2">{{ __(':name receives', ['name' => $name]) }} <strong x-text="Number(votes()).toLocaleString() + ' more votes'"></strong> {{ __('thanks to you!') }}</p>@endif
                         </div>
 
                         <p x-show="error" x-text="error" x-cloak role="alert" class="mt-4 rounded-control bg-bad-pale p-3 font-bold text-bad"></p>

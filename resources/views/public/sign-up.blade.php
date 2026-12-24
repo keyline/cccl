@@ -11,7 +11,7 @@
 @endphp
 <x-layouts.public :title="__('Register to dance')" :campaign="$campaign" :back="route('landing')" :tabs="false" :footer="false" :description="__('Sign up to dance alone or with a team, and get your own fundraising page.')">
     <div class="min-h-[calc(100dvh-4rem)] bg-teal-pale px-4 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:py-12">
-        <form method="POST" action="{{ route('sign-up.store') }}" enctype="multipart/form-data" x-data="signUp(@js($step), @js($type), @js($minor))" x-bind:novalidate="true" x-on:submit="send($event)" class="mx-auto max-w-[560px]">
+        <form method="POST" action="{{ route('sign-up.store') }}" enctype="multipart/form-data" x-data="signUp(@js($step), @js($type), @js($minor))" x-bind:novalidate="true" x-on:submit="send($event)" x-on:input="refreshError($event)" x-on:change="refreshError($event)" class="sign-up-form mx-auto max-w-[560px]">
             @csrf
 
             <div x-ref="top" tabindex="-1" class="scroll-mt-24 outline-none!">

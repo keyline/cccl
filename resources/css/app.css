@@ -337,6 +337,16 @@
     border-radius: 50% 50% var(--radius-card) var(--radius-card) / 40% 40% var(--radius-card) var(--radius-card);
 }
 
+.sign-up-form :is(input, textarea)[aria-invalid='true'] {
+    border-color: var(--color-bad);
+    outline-color: var(--color-bad);
+}
+
+.sign-up-form label:has(input[aria-invalid='true']) {
+    border-color: var(--color-bad);
+    outline-color: var(--color-bad);
+}
+
 .dancing-squares {
     position: absolute;
     inset: 0;

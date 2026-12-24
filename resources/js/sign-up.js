@@ -8,10 +8,23 @@ export default (start, type, minor) => ({
     /** True when this step is filled in. If not, the browser points at the first problem. */
     complete() {
         const fields = this.$refs[`step${this.step}`].querySelectorAll('input, textarea');
-        const wrong = [...fields].find((field) => !field.checkValidity());
+        const wrong = [...fields].filter((field) => {
+            const invalid = !field.checkValidity();
+            if (invalid) field.setAttribute('aria-invalid', 'true');
+            else field.removeAttribute('aria-invalid');
+            return invalid;
+        })[0];
 
         wrong?.reportValidity();
         return !wrong;
+    },
+
+    refreshError(event) {
+        const field = event.target;
+        if (!field.matches('input, textarea') || !field.checkValidity()) return;
+
+        this.$refs[`step${this.step}`].querySelectorAll(`[name="${CSS.escape(field.name)}"]`)
+            .forEach((input) => input.removeAttribute('aria-invalid'));
     },
 
     next() {
